@@ -5,15 +5,16 @@ import com.sun.org.apache.xpath.internal.operations.Bool;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 /**
- * Created by Johannes Lieberherr on 01.06.2017.
+ * Created by jlie on 01.06.2017.
  */
 public class FindAllConnections {
 
     public static final int MAX_NB_TRANSFERS = 5;
 
-    public ConnectionsPerFromToStopContainer findAllConnections(List<TrainSection> trainSections, Map<Stop, Boolean> calculateFromStop) {
+    private static ConnectionsPerFromToStopContainer findAllConnections(List<TrainSection> trainSections, Function<Stop, Boolean> calculateFromStop) {
         trainSections.sort(new Comparator<TrainSection>() {
             @Override
             public int compare(TrainSection trainsSection1, TrainSection trainSection2) {
@@ -28,25 +29,28 @@ public class FindAllConnections {
         for (TrainSection aTrainSection: trainSections) {
             Stop fromStop = aTrainSection.getFromStopPoint().getStop();
             Stop toStop = aTrainSection.getToStopPoint().getStop();
-            for (Map.Entry<Stop, ConnectionsPerFromToStop> aEntry: container.connectionsPerFromToStopPerToStop(fromStop).entrySet()) {
-                Stop connectionFromStop = aEntry.getKey();
-                List<Connection> connections = aEntry.getValue().getConnections();
-                if (calculateFromStop.get(connectionFromStop)) {
-                    for (Connection connection: connections) {
-                        int connectionSize = connection.getTrainSections().size();
-                        // TODO: minimal transfer time between StopPoint's or even between TrainSection's
-                        if (connection.getTrainSections().get(connectionSize - 1).getArr() < aTrainSection.getDep() &&
-                                connection.getNbTransfers() <= MAX_NB_TRANSFERS) {
-                            if (connection.getLastTrain() != aTrainSection.getTrain()) {
-                                if (connection.getNbTransfers() == MAX_NB_TRANSFERS) continue;
+            Map<Stop, ConnectionsPerFromToStop> connectionsPerFromToStopPerToStop = container.connectionsPerFromToStopPerToStop(fromStop);
+            if (connectionsPerFromToStopPerToStop != null) {
+                for (Map.Entry<Stop, ConnectionsPerFromToStop> aEntry: connectionsPerFromToStopPerToStop.entrySet()) {
+                    Stop connectionFromStop = aEntry.getKey();
+                    List<Connection> connections = aEntry.getValue().getConnections();
+                    if (calculateFromStop.apply(connectionFromStop)) {
+                        for (Connection connection: connections) {
+                            int connectionSize = connection.getTrainSections().size();
+                            // TODO: minimal transfer time between StopPoint's or even between TrainSection's
+                            if (connection.getTrainSections().get(connectionSize - 1).getArr() < aTrainSection.getDep() &&
+                                    connection.getNbTransfers() <= MAX_NB_TRANSFERS) {
+                                if (connection.getLastTrain() != aTrainSection.getTrain()) {
+                                    if (connection.getNbTransfers() == MAX_NB_TRANSFERS) continue;
+                                }
+                                Connection newConnection = new Connection(connection, aTrainSection);
+                                container.handleConnection(connectionFromStop, toStop, newConnection);
                             }
-                            Connection newConnection = new Connection(connection, aTrainSection);
-                            container.handleConnection(connectionFromStop, toStop, newConnection);
                         }
                     }
                 }
             }
-            if (calculateFromStop.get(fromStop)) {
+            if (calculateFromStop.apply(fromStop)) {
                 Connection newConnection = new Connection(aTrainSection);
                 container.handleConnection(fromStop, toStop, newConnection);
             }
@@ -58,5 +62,24 @@ public class FindAllConnections {
             ind += 1;
         }
         return container;
+    }
+
+    public static void main(String[] args) {
+        String path = "D:/data/90_divers/000_findallconnections/Systemfahrplan30/SysFP_30_FPFE.att";
+        List<TrainSection> trainSections = StaticMethods.readTrainSectionsFromVisumAttributeFile(path);
+        System.out.println(trainSections.size());
+        Function<Stop, Boolean> calculateFromStop = new Function<Stop, Boolean>() {
+            @Override
+            public Boolean apply(Stop stop) {
+                if (stop.getId() == 1311) return true;
+                else return false;
+            }
+        };
+        ConnectionsPerFromToStopContainer container = findAllConnections(trainSections, calculateFromStop);
+        System.out.println("fertig");
+        System.out.println(container.getAllConnections().size());
+        System.out.println(container.getAllConnections(new Stop(1311, "", ""), new Stop(2782, "", "")).size());
+        System.out.println(container.getAllConnections(new Stop(1311, "", ""), new Stop(803, "", "")).size());
+        System.out.println(container.getAllConnections(new Stop(1311, "", ""), new Stop(3140, "", "")).size());
     }
 }
