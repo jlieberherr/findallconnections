@@ -3,6 +3,7 @@ package main.java.ch.ttools.findallconnections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 /**
  * Created by Johannes Lieberherr on 01.06.2017.
@@ -10,6 +11,16 @@ import java.util.Map;
 public class TrialAndError {
 
     public static void main(String[] args) {
+//        Function<Integer, Boolean> aFunction;
+//        aFunction = new Function<Integer, Boolean>() {
+//            @Override
+//            public Boolean apply(Integer integer) {
+//                if (integer == 1) return true;
+//                else return false;
+//            }
+//        };
+//        System.out.println(aFunction.apply(8));
+//        System.out.println(aFunction.apply(1));
 
         String path = "D:/data/90_divers/000_findallconnections/Systemfahrplan30/SysFP_30_FPFE.att";
         List<TrainSection> trainSections = StaticMethods.readTrainSectionsFromVisumAttributeFile(path);
