@@ -24,6 +24,26 @@ public class ConnectionsPerFromToStop {
         this.connections = new ArrayList<>();
     }
 
+    public Stop getFromStop() {
+        return fromStop;
+    }
+
+    public Stop getToStop() {
+        return toStop;
+    }
+
+    public List<Connection> getConnections() {
+        return connections;
+    }
+
+    public int getMinJourneyTime() {
+        return minJourneyTime;
+    }
+
+    public int getMinNbTransfers() {
+        return minNbTransfers;
+    }
+
     public boolean handleNewConnections(Connection connection) {
         if (!this.connections.isEmpty() && connection.getNbTransfers() > 0) {
             if (connection.getJourneyTime() <= FACTOR_JOURNEYTIME * this.minJourneyTime + CONST_JOURNEYTIME &&
