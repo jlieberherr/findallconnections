@@ -9,10 +9,10 @@ import java.util.List;
 public class Train {
 
     final private int id;
-    final private int name;
+    final private String name;
     final private List<TrainSection> trainSections;
 
-    public Train(int id, int name) {
+    public Train(int id, String name) {
         this.id = id;
         this.name = name;
         this.trainSections = new ArrayList<>();
