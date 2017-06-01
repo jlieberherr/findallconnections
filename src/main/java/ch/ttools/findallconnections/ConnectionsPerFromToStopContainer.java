@@ -24,11 +24,13 @@ public class ConnectionsPerFromToStopContainer {
         if (connectionsPerToStop == null) {
             connectionsPerToStop = new HashMap<>();
             connectionsPerFromToStop = new ConnectionsPerFromToStop(fromStop, toStop);
+            connectionsPerToStop.put(fromStop, connectionsPerFromToStop);
             this.container.put(toStop, connectionsPerToStop);
         } else {
             connectionsPerFromToStop = connectionsPerToStop.get(fromStop);
             if (connectionsPerFromToStop == null) {
                 connectionsPerFromToStop = new ConnectionsPerFromToStop(fromStop, toStop);
+                connectionsPerToStop.put(fromStop, connectionsPerFromToStop);
             }
         }
         connectionsPerFromToStop.handleNewConnections(connection);
