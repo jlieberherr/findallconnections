@@ -48,15 +48,19 @@ public class ConnectionsPerFromToStop {
         if (!this.connections.isEmpty() && connection.getNbTransfers() > 0) {
             if (connection.getJourneyTime() <= FACTOR_JOURNEYTIME * this.minJourneyTime + CONST_JOURNEYTIME &&
                     connection.getNbTransfers() <= DIFF_NB_TRANSFERS + this.minNbTransfers) {
+                List<Connection> existingConnectionsToRemove = new ArrayList<>();
                 for (Connection existingConnection: this.connections) {
                     if (existingConnection.dominates(connection)) {
                         return false;
                     }
                     if (connection.dominates(existingConnection)) {
-                        this.connections.remove(existingConnection);
+                        existingConnectionsToRemove.add(existingConnection);
                     }
                 }
                 this.connections.add(connection);
+                for (Connection existingConnection: existingConnectionsToRemove) {
+                    this.connections.remove(existingConnection);
+                }
                 if (connection.getJourneyTime() < this.minJourneyTime) {
                     this.minJourneyTime = connection.getJourneyTime();
                 }
