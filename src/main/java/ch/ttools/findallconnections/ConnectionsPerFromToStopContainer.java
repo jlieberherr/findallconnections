@@ -34,6 +34,10 @@ public class ConnectionsPerFromToStopContainer {
         connectionsPerFromToStop.handleNewConnections(connection);
     }
 
+    public Map<Stop, ConnectionsPerFromToStop> connectionsPerFromToStopPerToStop(Stop toStop) {
+        return container.get(toStop);
+    }
+
     public List<Connection> getAllConnections() {
         List<Connection> res = new ArrayList<>();
         for (Stop toStop: this.container.keySet()) {
