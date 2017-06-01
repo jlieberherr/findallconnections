@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Created by Johannes Lieberherr on 01.06.2017.
+ * Created by jlie on 01.06.2017.
  */
 public class StaticMethods {
 
@@ -61,6 +61,8 @@ public class StaticMethods {
                 trainSections.add(new TrainSection(fromStopPoint, toStopPoint, dep, arr, train));
                 oldTrainId = trainId;
             }
+            System.out.println(stopPerId.size());
+            System.out.println(stopPointPerId.size());
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         } catch (IOException e) {
