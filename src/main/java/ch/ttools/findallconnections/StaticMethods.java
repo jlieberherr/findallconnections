@@ -1,5 +1,7 @@
 package main.java.ch.ttools.findallconnections;
 
+import javafx.util.Pair;
+
 import java.io.*;
 import java.util.*;
 
@@ -16,8 +18,41 @@ public class StaticMethods {
         return String.format(format, h, m, s);
     }
 
+    public static Pair<Map<Integer, Stop>, Map<Integer, StopPoint>> readStopPointsFromVisumAttributeFile(String pathToFile) {
+        int INDEX_ID = 0;
+        int INDEX_HSNR = 1;
+        int INDEX_CODE = 2;
+        int INDEX_NAME =3;
 
-    public static List<TrainSection> readTrainSectionsFromVisumAttributeFile(String pathToFile) {
+        Map<Integer, StopPoint> stopPointsPerId = new HashMap<>();
+        Map<Integer, Stop> stopsPerId = new HashMap<>();
+        try {
+            BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(new FileInputStream(pathToFile), Parameters.VISUM_CHARSET_NAME));
+            String currentLine;
+            for (int i=0; i<Parameters.NB_HEADER_LINES_VISUM_ATTRIBUTEFILES; i++) {
+                bufferedReader.readLine();
+            }
+            while ((currentLine = bufferedReader.readLine()) != null) {
+                String[] attributes = currentLine.split(Parameters.VISUM_DELIMITER);
+                int id = Integer.valueOf(attributes[INDEX_ID]);
+                String code = attributes[INDEX_CODE];
+                String name = attributes[INDEX_NAME];
+                Stop newStop = new Stop(id, code, name);
+                stopsPerId.put(id, newStop);
+                stopPointsPerId.put(id, new StopPoint(id, code, name, newStop));
+            }
+            System.out.println(stopPointsPerId.size());
+            System.out.println(stopsPerId.size());
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return new Pair<Map<Integer, Stop>, Map<Integer, StopPoint>>(stopsPerId, stopPointsPerId);
+    }
+
+
+    public static List<TrainSection> readTrainSectionsFromVisumAttributeFile(String pathToFile, Map<Integer, Stop> stopPerId, Map<Integer, StopPoint> stopPointPerId) {
         int INDEX_TRAINID = 0;
         int INDEX_FROM_STOP = 3;
         int INDEX_TO_STOP = 4;
@@ -26,35 +61,20 @@ public class StaticMethods {
 
         List<TrainSection> trainSections = new ArrayList<>();
         try {
-            Map<Integer, StopPoint> stopPointPerId = new HashMap<>();
-            Map<Integer, Stop> stopPerId = new HashMap<>();
-            FileReader fileReader = new FileReader(pathToFile);
-            BufferedReader bufferedReader = new BufferedReader(fileReader);
+            BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(new FileInputStream(pathToFile), Parameters.VISUM_CHARSET_NAME));
             String currentLine;
-            for (int i=0; i<13; i++) {
+            for (int i=0; i<Parameters.NB_HEADER_LINES_VISUM_ATTRIBUTEFILES; i++) {
                 bufferedReader.readLine();
             }
             int oldTrainId = -1;
             Train train = null;
             while ((currentLine = bufferedReader.readLine()) != null) {
-                String[] attributes = currentLine.split("\t");
+                String[] attributes = currentLine.split(Parameters.VISUM_DELIMITER);
                 int trainId = Integer.valueOf(attributes[INDEX_TRAINID]);
                 int fromStopPointId = Integer.valueOf(attributes[INDEX_FROM_STOP]);
                 StopPoint fromStopPoint = stopPointPerId.get(fromStopPointId);
-                if (fromStopPoint == null) {
-                    Stop stop = new Stop(fromStopPointId, "", "");
-                    fromStopPoint = new StopPoint(fromStopPointId, "", "", stop);
-                    stopPointPerId.put(fromStopPointId, fromStopPoint);
-                    stopPerId.put(fromStopPointId, stop);
-                }
                 int toStopPointId = Integer.valueOf(attributes[INDEX_TO_STOP]);
                 StopPoint toStopPoint = stopPointPerId.get(toStopPointId);
-                if (toStopPoint == null) {
-                    Stop stop = new Stop(toStopPointId, "", "");
-                    toStopPoint = new StopPoint(toStopPointId, "", "", stop);
-                    stopPointPerId.put(toStopPointId, toStopPoint);
-                    stopPerId.put(toStopPointId, stop);
-                }
                 int dep = Integer.valueOf(attributes[INDEX_DEP_IN_SEC]);
                 int arr = Integer.valueOf(attributes[INDEX_ARR_IN_SEC]);
                 if (trainId != oldTrainId) {
@@ -73,22 +93,10 @@ public class StaticMethods {
         return trainSections;
     }
 
-    public static void printConnections(ConnectionsPerFromToStopContainer container, Stop fromStop, Stop toStop) {
-        List<Connection> connections = container.getAllConnections(fromStop, toStop);
-        connections.sort(Connection.getConnectionComparator());
-        System.out.println(ConnectionLeg.getHeaderString());
-        int connectionIndex = 0;
-        for (Connection aConnections: connections) {
-            System.out.println(aConnections.toString(connectionIndex));
-            connectionIndex += 1;
-        }
-    }
-
     public static void writeConnectionsToCSV(List<Connection> connections, String pathCSV) {
         connections.sort(Connection.getConnectionComparator());
         try {
-            FileWriter fileWriter = new FileWriter(pathCSV);
-            BufferedWriter bufferedWriter = new BufferedWriter(fileWriter);
+            BufferedWriter bufferedWriter = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(pathCSV), Parameters.VISUM_CHARSET_NAME));
 
             bufferedWriter.write(ConnectionLeg.getHeaderString());
             bufferedWriter.newLine();
@@ -101,7 +109,6 @@ public class StaticMethods {
                 connectionIndex += 1;
             }
             bufferedWriter.close();
-            fileWriter.close();
         } catch (IOException e) {
             e.printStackTrace();
         }

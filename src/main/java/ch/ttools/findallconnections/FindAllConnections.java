@@ -1,5 +1,7 @@
 package main.java.ch.ttools.findallconnections;
 
+import javafx.util.Pair;
+
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -10,7 +12,7 @@ import java.util.function.Function;
  */
 public class FindAllConnections {
 
-    private static ConnectionsPerFromToStopContainer findAllConnections(List<TrainSection> trainSections, Function<Stop, Boolean> calculateFromStop) {
+    public ConnectionsPerFromToStopContainer findAllConnections(List<TrainSection> trainSections, Function<Stop, Boolean> calculateFromStop) {
         trainSections.sort(new Comparator<TrainSection>() {
             @Override
             public int compare(TrainSection trainsSection1, TrainSection trainSection2) {
@@ -61,29 +63,26 @@ public class FindAllConnections {
     }
 
     public static void main(String[] args) {
-        String path = "D:/data/90_divers/000_findallconnections/Systemfahrplan30/SysFP_30_FPFE.att";
-        List<TrainSection> trainSections = StaticMethods.readTrainSectionsFromVisumAttributeFile(path);
+        String pathStopPoints = "D:/data/90_divers/000_findallconnections/Systemfahrplan30/SysFP_30_HSB.att";
+        String pathTrainSections = "D:/data/90_divers/000_findallconnections/Systemfahrplan30/SysFP_30_FPFE.att";
+        Pair<Map<Integer, Stop>, Map<Integer, StopPoint>> stopsAndStopPoints = StaticMethods.readStopPointsFromVisumAttributeFile(pathStopPoints);
+        List<TrainSection> trainSections = StaticMethods.readTrainSectionsFromVisumAttributeFile(pathTrainSections, stopsAndStopPoints.getKey(), stopsAndStopPoints.getValue());
         System.out.println(trainSections.size());
         Function<Stop, Boolean> calculateFromStop = new Function<Stop, Boolean>() {
             @Override
             public Boolean apply(Stop stop) {
                 if (stop.getId() == 1311) return true;
-                else return true;
+                else return false;
             }
         };
-        ConnectionsPerFromToStopContainer container = findAllConnections(trainSections, calculateFromStop);
-        System.out.println("fertig");
+        long startTime = System.currentTimeMillis();
+        FindAllConnections findAllConnections = new FindAllConnections();
+        ConnectionsPerFromToStopContainer container = findAllConnections.findAllConnections(trainSections, calculateFromStop);
+        System.out.println("finished. time: " + (System.currentTimeMillis() - startTime));
         System.out.println(container.getAllConnections().size());
-//        Stop fromStop = new Stop(1311, "", "");
-//        Stop toStop = new Stop(2782, "", "");
-//        StaticMethods.printConnections(container, fromStop, toStop);
+        Stop fromStop = new Stop(1311, "", "");
+        Stop toStop = new Stop(803, "", "");
         StaticMethods.writeConnectionsToCSV(container.getAllConnections(), "D:/data/90_divers/000_findallconnections/Systemfahrplan30/SysFP_30_all_connections.csv");
-
-
-
-//        System.out.println(container.getAllConnections(new Stop(1311, "", ""), new Stop(2782, "", "")).size());
-//        System.out.println(container.getAllConnections(new Stop(1311, "", ""), new Stop(803, "", "")).size());
-//        System.out.println(container.getAllConnections(new Stop(1311, "", ""), new Stop(3140, "", "")).size());
     }
 
 }
