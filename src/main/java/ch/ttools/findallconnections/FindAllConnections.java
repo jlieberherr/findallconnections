@@ -12,7 +12,7 @@ import java.util.function.Function;
  */
 public class FindAllConnections {
 
-    public ConnectionsPerFromToStopContainer findAllConnections(List<TrainSection> trainSections, Function<Stop, Boolean> calculateFromStop) {
+    public ConnectionsPerFromToStopContainer findAllConnections(List<TrainSection> trainSections, Map<Pair<StopPoint, StopPoint>, Integer> minimalTransferTimePerFromToStopPointPair, Function<Stop, Boolean> calculateFromStop) {
         trainSections.sort(new Comparator<TrainSection>() {
             @Override
             public int compare(TrainSection trainsSection1, TrainSection trainSection2) {
@@ -29,20 +29,22 @@ public class FindAllConnections {
             Stop toStop = aTrainSection.getToStopPoint().getStop();
             Map<Stop, ConnectionsPerFromToStop> connectionsPerFromToStopPerToStop = container.connectionsPerFromToStopPerToStop(fromStop);
             if (connectionsPerFromToStopPerToStop != null) {
+                StopPoint fromStopPoint = aTrainSection.getFromStopPoint();
                 for (Map.Entry<Stop, ConnectionsPerFromToStop> aEntry: connectionsPerFromToStopPerToStop.entrySet()) {
                     Stop connectionFromStop = aEntry.getKey();
                     List<Connection> connections = aEntry.getValue().getConnections();
                     if (calculateFromStop.apply(connectionFromStop)) {
                         for (Connection connection: connections) {
-                            int connectionSize = connection.getTrainSections().size();
-                            // TODO: minimal transfer time between StopPoint's or even between TrainSection's
-                            if (connection.getTrainSections().get(connectionSize - 1).getArr() < aTrainSection.getDep() &&
-                                    connection.getNbTransfers() <= Parameters.MAX_NB_TRANSFERS) {
-                                if (connection.getLastTrain() != aTrainSection.getTrain()) {
-                                    if (connection.getNbTransfers() == Parameters.MAX_NB_TRANSFERS) continue;
+                            StopPoint connectionToStopPoint = connection.getToStopPoint();
+                            Integer minimalTransferTime = minimalTransferTimePerFromToStopPointPair.get(new Pair<>(connectionToStopPoint, fromStopPoint));
+                            if (minimalTransferTime != null) {
+                                if (connection.getArr() + minimalTransferTime <= aTrainSection.getDep()) {
+                                    if (connection.getLastTrain() != aTrainSection.getTrain()) {
+                                        if (connection.getNbTransfers() == Parameters.MAX_NB_TRANSFERS) continue;
+                                    }
+                                    Connection newConnection = new Connection(connection, aTrainSection);
+                                    container.handleConnection(connectionFromStop, toStop, newConnection);
                                 }
-                                Connection newConnection = new Connection(connection, aTrainSection);
-                                container.handleConnection(connectionFromStop, toStop, newConnection);
                             }
                         }
                     }
@@ -65,10 +67,12 @@ public class FindAllConnections {
     public static void main(String[] args) {
         String pathStops = "D:/data/90_divers/000_findallconnections/Systemfahrplan30/SysFP_30_HS.att";
         String pathStopPoints = "D:/data/90_divers/000_findallconnections/Systemfahrplan30/SysFP_30_HSB.att";
+        String pathMinimalTransferTimes = "D:/data/90_divers/000_findallconnections/Systemfahrplan30/SysFP_30_Umsteigezeiten_HSB.att";
         String pathTrainSections = "D:/data/90_divers/000_findallconnections/Systemfahrplan30/SysFP_30_FPFE.att";
-        Map<Integer, Stop> stopsPerId = StaticMethods.readStopsFromVisumAttributeFile(pathStops);
-        Map<Integer, StopPoint> stopPointsPerId = StaticMethods.readStopPointsFromVisumAttributeFile(stopsPerId, pathStopPoints);
-        List<TrainSection> trainSections = StaticMethods.readTrainSectionsFromVisumAttributeFile(pathTrainSections, stopsPerId, stopPointsPerId);
+        Map<Integer, Stop> stopPerId = StaticMethods.readStopsFromVisumAttributeFile(pathStops);
+        Map<Integer, StopPoint> stopPointPerId = StaticMethods.readStopPointsFromVisumAttributeFile(stopPerId, pathStopPoints);
+        Map<Pair<StopPoint, StopPoint>, Integer> minimalTransferTimePerFromToStopPointPair = StaticMethods.readMinimalTransferTimesFromVisumAttributeFile(stopPointPerId, pathMinimalTransferTimes);
+        List<TrainSection> trainSections = StaticMethods.readTrainSectionsFromVisumAttributeFile(pathTrainSections, stopPerId, stopPointPerId);
         System.out.println(trainSections.size());
         Function<Stop, Boolean> calculateFromStop = new Function<Stop, Boolean>() {
             @Override
@@ -79,11 +83,11 @@ public class FindAllConnections {
         };
         long startTime = System.currentTimeMillis();
         FindAllConnections findAllConnections = new FindAllConnections();
-        ConnectionsPerFromToStopContainer container = findAllConnections.findAllConnections(trainSections, calculateFromStop);
+        ConnectionsPerFromToStopContainer container = findAllConnections.findAllConnections(trainSections, minimalTransferTimePerFromToStopPointPair, calculateFromStop);
         System.out.println("finished. time: " + (System.currentTimeMillis() - startTime));
         System.out.println(container.getAllConnections().size());
-        Stop fromStop = new Stop(1311, "", "");
-        Stop toStop = new Stop(803, "", "");
+//        Stop fromStop = new Stop(1311, "", "");
+//        Stop toStop = new Stop(803, "", "");
         StaticMethods.writeConnectionsToCSV(container.getAllConnections(), "D:/data/90_divers/000_findallconnections/Systemfahrplan30/SysFP_30_all_connections.csv");
     }
 

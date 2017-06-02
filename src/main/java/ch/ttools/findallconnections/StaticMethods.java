@@ -76,6 +76,34 @@ public class StaticMethods {
         return stopPointsPerId;
     }
 
+    public static Map<Pair<StopPoint, StopPoint>, Integer> readMinimalTransferTimesFromVisumAttributeFile(Map<Integer, StopPoint> stopPointPerId, String pathToFile) {
+        int INDEX_FROMSTOPPOINT_ID = 0;
+        int INDEX_TOSTOPPOINT_ID = 1;
+        int INDEX_MINIMALTRANSFERTIME = 4;
+
+        Map<Pair<StopPoint, StopPoint>, Integer> minimalTransferTimesPerFromToStopPointPair = new HashMap<>();
+        try {
+            BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(new FileInputStream(pathToFile), Parameters.VISUM_CHARSET_NAME));
+            String currentLine;
+            for (int i=0; i<Parameters.NB_HEADER_LINES_VISUM_ATTRIBUTEFILES; i++) {
+                bufferedReader.readLine();
+            }
+            while ((currentLine = bufferedReader.readLine()) != null) {
+                String[] attributes = currentLine.split(Parameters.VISUM_DELIMITER);
+                int fromStopPointId = Integer.valueOf(attributes[INDEX_FROMSTOPPOINT_ID]);
+                int toStopPointId = Integer.valueOf(attributes[INDEX_TOSTOPPOINT_ID]);
+                int minimalTransferTime = Integer.valueOf(attributes[INDEX_MINIMALTRANSFERTIME]);
+                minimalTransferTimesPerFromToStopPointPair.put(new Pair<>(stopPointPerId.get(fromStopPointId), stopPointPerId.get(toStopPointId)), minimalTransferTime);
+            }
+            System.out.println("nb of minimal transfer times: " + minimalTransferTimesPerFromToStopPointPair.size());
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return minimalTransferTimesPerFromToStopPointPair;
+    }
+
     public static List<TrainSection> readTrainSectionsFromVisumAttributeFile(String pathToFile, Map<Integer, Stop> stopPerId, Map<Integer, StopPoint> stopPointPerId) {
         int INDEX_TRAINID = 0;
         int INDEX_FROM_STOP = 3;

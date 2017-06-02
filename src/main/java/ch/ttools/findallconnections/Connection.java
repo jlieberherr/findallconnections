@@ -63,9 +63,11 @@ public class Connection {
         return fromStop;
     }
 
-    public Stop getToStop() {
-        return toStop;
-    }
+    public Stop getToStop() { return toStop; }
+
+    public StopPoint getFromStopPoint() { return trainSections.get(0).getFromStopPoint(); }
+
+    public StopPoint getToStopPoint() { return trainSections.get(trainSections.size() - 1).getToStopPoint() ;}
 
     public int getJourneyTime() {
         return journeyTime;
