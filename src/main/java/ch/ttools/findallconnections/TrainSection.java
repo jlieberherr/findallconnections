@@ -19,9 +19,7 @@ public class TrainSection {
         this.train = train;
     }
 
-    public StopPoint getFromStopPoint() {
-        return fromStopPoint;
-    }
+    public StopPoint getFromStopPoint() { return fromStopPoint; }
 
     public StopPoint getToStopPoint() {
         return toStopPoint;

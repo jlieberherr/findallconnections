@@ -87,7 +87,7 @@ public class FindAllConnections {
         System.out.println("finished. time: " + (System.currentTimeMillis() - startTime));
         System.out.println(container.getAllConnections().size());
 //        Stop fromStop = new Stop(1311, "", "");
-//        Stop toStop = new Stop(803, "", "");
+//        Stop toStop = new Stop(2670, "", "");
         StaticMethods.writeConnectionsToCSV(container.getAllConnections(), "D:/data/90_divers/000_findallconnections/Systemfahrplan30/SysFP_30_all_connections.csv");
     }
 

@@ -52,7 +52,7 @@ public class StaticMethods {
         int INDEX_CODE = 2;
         int INDEX_NAME =3;
 
-        Map<Integer, StopPoint> stopPointsPerId = new HashMap<>();
+        Map<Integer, StopPoint> stopPointPerId = new HashMap<>();
         try {
             BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(new FileInputStream(pathToFile), Parameters.VISUM_CHARSET_NAME));
             String currentLine;
@@ -65,15 +65,15 @@ public class StaticMethods {
                 int stopId = Integer.valueOf(attributes[INDEX_HSNR]);
                 String code = attributes[INDEX_CODE];
                 String name = attributes[INDEX_NAME];
-                stopPointsPerId.put(id, new StopPoint(id, code, name, stopsPerId.get(stopId)));
+                stopPointPerId.put(id, new StopPoint(id, code, name, stopsPerId.get(stopId)));
             }
-            System.out.println("nb of StopPoint's: " + stopPointsPerId.size());
+            System.out.println("nb of StopPoint's: " + stopPointPerId.size());
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         } catch (IOException e) {
             e.printStackTrace();
         }
-        return stopPointsPerId;
+        return stopPointPerId;
     }
 
     public static Map<Pair<StopPoint, StopPoint>, Integer> readMinimalTransferTimesFromVisumAttributeFile(Map<Integer, StopPoint> stopPointPerId, String pathToFile) {
@@ -106,8 +106,8 @@ public class StaticMethods {
 
     public static List<TrainSection> readTrainSectionsFromVisumAttributeFile(String pathToFile, Map<Integer, Stop> stopPerId, Map<Integer, StopPoint> stopPointPerId) {
         int INDEX_TRAINID = 0;
-        int INDEX_FROM_STOP = 3;
-        int INDEX_TO_STOP = 4;
+        int INDEX_FROM_STOPPOINT = 3;
+        int INDEX_TO_STOPPOINT = 4;
         int INDEX_DEP_IN_SEC = 7;
         int INDEX_ARR_IN_SEC = 8;
 
@@ -123,9 +123,9 @@ public class StaticMethods {
             while ((currentLine = bufferedReader.readLine()) != null) {
                 String[] attributes = currentLine.split(Parameters.VISUM_DELIMITER);
                 int trainId = Integer.valueOf(attributes[INDEX_TRAINID]);
-                int fromStopPointId = Integer.valueOf(attributes[INDEX_FROM_STOP]);
+                int fromStopPointId = Integer.valueOf(attributes[INDEX_FROM_STOPPOINT]);
                 StopPoint fromStopPoint = stopPointPerId.get(fromStopPointId);
-                int toStopPointId = Integer.valueOf(attributes[INDEX_TO_STOP]);
+                int toStopPointId = Integer.valueOf(attributes[INDEX_TO_STOPPOINT]);
                 StopPoint toStopPoint = stopPointPerId.get(toStopPointId);
                 int dep = Integer.valueOf(attributes[INDEX_DEP_IN_SEC]);
                 int arr = Integer.valueOf(attributes[INDEX_ARR_IN_SEC]);
