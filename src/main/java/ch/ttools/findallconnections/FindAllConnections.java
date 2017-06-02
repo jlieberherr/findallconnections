@@ -1,7 +1,5 @@
 package main.java.ch.ttools.findallconnections;
 
-import com.sun.org.apache.xpath.internal.operations.Bool;
-
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -11,8 +9,6 @@ import java.util.function.Function;
  * Created by jlie on 01.06.2017.
  */
 public class FindAllConnections {
-
-    public static final int MAX_NB_TRANSFERS = 5;
 
     private static ConnectionsPerFromToStopContainer findAllConnections(List<TrainSection> trainSections, Function<Stop, Boolean> calculateFromStop) {
         trainSections.sort(new Comparator<TrainSection>() {
@@ -39,9 +35,9 @@ public class FindAllConnections {
                             int connectionSize = connection.getTrainSections().size();
                             // TODO: minimal transfer time between StopPoint's or even between TrainSection's
                             if (connection.getTrainSections().get(connectionSize - 1).getArr() < aTrainSection.getDep() &&
-                                    connection.getNbTransfers() <= MAX_NB_TRANSFERS) {
+                                    connection.getNbTransfers() <= Parameters.MAX_NB_TRANSFERS) {
                                 if (connection.getLastTrain() != aTrainSection.getTrain()) {
-                                    if (connection.getNbTransfers() == MAX_NB_TRANSFERS) continue;
+                                    if (connection.getNbTransfers() == Parameters.MAX_NB_TRANSFERS) continue;
                                 }
                                 Connection newConnection = new Connection(connection, aTrainSection);
                                 container.handleConnection(connectionFromStop, toStop, newConnection);

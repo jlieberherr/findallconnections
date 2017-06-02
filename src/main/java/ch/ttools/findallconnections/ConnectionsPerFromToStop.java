@@ -8,10 +8,6 @@ import java.util.List;
  */
 public class ConnectionsPerFromToStop {
 
-    public final static double FACTOR_JOURNEYTIME = 1.5;
-    public final static double CONST_JOURNEYTIME = 600; // in seconds (10*60)
-    public final static int DIFF_NB_TRANSFERS = 2;
-
     final private Stop fromStop;
     final private Stop toStop;
     final private List<Connection> connections;
@@ -46,8 +42,8 @@ public class ConnectionsPerFromToStop {
 
     public boolean handleNewConnections(Connection connection) {
         if (!this.connections.isEmpty() && connection.getNbTransfers() > 0) {
-            if (connection.getJourneyTime() <= FACTOR_JOURNEYTIME * this.minJourneyTime + CONST_JOURNEYTIME &&
-                    connection.getNbTransfers() <= DIFF_NB_TRANSFERS + this.minNbTransfers) {
+            if (connection.getJourneyTime() <= Parameters.FACTOR_JOURNEYTIME * this.minJourneyTime + Parameters.CONST_JOURNEYTIME &&
+                    connection.getNbTransfers() <= Parameters.DIFF_NB_TRANSFERS + this.minNbTransfers) {
                 List<Connection> existingConnectionsToRemove = new ArrayList<>();
                 for (Connection existingConnection: this.connections) {
                     if (existingConnection.dominates(connection)) {
