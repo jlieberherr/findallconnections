@@ -36,10 +36,13 @@ public class FindAllConnections {
                     if (calculateFromStop.apply(connectionFromStop)) {
                         for (Connection connection: connections) {
                             StopPoint connectionToStopPoint = connection.getToStopPoint();
-                            Integer minimalTransferTime = minimalTransferTimePerFromToStopPointPair.get(new Pair<>(connectionToStopPoint, fromStopPoint));
+                            Integer minimalTransferTime;
+                            boolean sameTrain = connection.getLastTrain().equals(aTrainSection.getTrain());
+                            minimalTransferTime = sameTrain ? 0 : minimalTransferTimePerFromToStopPointPair.get(
+                                    new Pair<>(connectionToStopPoint, fromStopPoint));
                             if (minimalTransferTime != null) {
                                 if (connection.getArr() + minimalTransferTime <= aTrainSection.getDep()) {
-                                    if (connection.getLastTrain() != aTrainSection.getTrain()) {
+                                    if (!sameTrain) {
                                         if (connection.getNbTransfers() == Parameters.MAX_NB_TRANSFERS) continue;
                                     }
                                     Connection newConnection = new Connection(connection, aTrainSection);
