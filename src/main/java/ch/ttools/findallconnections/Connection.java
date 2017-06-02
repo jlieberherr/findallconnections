@@ -53,9 +53,9 @@ public class Connection {
         if (journeyTime > otherConnection.getJourneyTime()) return false;
 
         if (nbTransfers < otherConnection.getNbTransfers()) return true;
-        if (journeyTime < otherConnection.getJourneyTime()) return true;
+//        if (journeyTime < otherConnection.getJourneyTime()) return true;
         if (trainSections.get(0).getDep() > otherConnection.getTrainSections().get(0).getDep()) return true;
-        if (trainSections.get(sizeOfThis - 1).getArr() < otherConnection.getTrainSections().get(sizeOfOther - 1).getArr()) return true;
+//        if (trainSections.get(sizeOfThis - 1).getArr() < otherConnection.getTrainSections().get(sizeOfOther - 1).getArr()) return true;
         return false;
     }
 
