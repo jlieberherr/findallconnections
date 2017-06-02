@@ -63,10 +63,12 @@ public class FindAllConnections {
     }
 
     public static void main(String[] args) {
+        String pathStops = "D:/data/90_divers/000_findallconnections/Systemfahrplan30/SysFP_30_HS.att";
         String pathStopPoints = "D:/data/90_divers/000_findallconnections/Systemfahrplan30/SysFP_30_HSB.att";
         String pathTrainSections = "D:/data/90_divers/000_findallconnections/Systemfahrplan30/SysFP_30_FPFE.att";
-        Pair<Map<Integer, Stop>, Map<Integer, StopPoint>> stopsAndStopPoints = StaticMethods.readStopPointsFromVisumAttributeFile(pathStopPoints);
-        List<TrainSection> trainSections = StaticMethods.readTrainSectionsFromVisumAttributeFile(pathTrainSections, stopsAndStopPoints.getKey(), stopsAndStopPoints.getValue());
+        Map<Integer, Stop> stopsPerId = StaticMethods.readStopsFromVisumAttributeFile(pathStops);
+        Map<Integer, StopPoint> stopPointsPerId = StaticMethods.readStopPointsFromVisumAttributeFile(stopsPerId, pathStopPoints);
+        List<TrainSection> trainSections = StaticMethods.readTrainSectionsFromVisumAttributeFile(pathTrainSections, stopsPerId, stopPointsPerId);
         System.out.println(trainSections.size());
         Function<Stop, Boolean> calculateFromStop = new Function<Stop, Boolean>() {
             @Override

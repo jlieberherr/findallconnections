@@ -18,13 +18,11 @@ public class StaticMethods {
         return String.format(format, h, m, s);
     }
 
-    public static Pair<Map<Integer, Stop>, Map<Integer, StopPoint>> readStopPointsFromVisumAttributeFile(String pathToFile) {
+    public static Map<Integer, Stop> readStopsFromVisumAttributeFile(String pathToFile) {
         int INDEX_ID = 0;
-        int INDEX_HSNR = 1;
-        int INDEX_CODE = 2;
-        int INDEX_NAME =3;
+        int INDEX_CODE = 1;
+        int INDEX_NAME =2;
 
-        Map<Integer, StopPoint> stopPointsPerId = new HashMap<>();
         Map<Integer, Stop> stopsPerId = new HashMap<>();
         try {
             BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(new FileInputStream(pathToFile), Parameters.VISUM_CHARSET_NAME));
@@ -37,20 +35,46 @@ public class StaticMethods {
                 int id = Integer.valueOf(attributes[INDEX_ID]);
                 String code = attributes[INDEX_CODE];
                 String name = attributes[INDEX_NAME];
-                Stop newStop = new Stop(id, code, name);
-                stopsPerId.put(id, newStop);
-                stopPointsPerId.put(id, new StopPoint(id, code, name, newStop));
+                stopsPerId.put(id, new Stop(id, code, name));
             }
-            System.out.println(stopPointsPerId.size());
-            System.out.println(stopsPerId.size());
+            System.out.println("nb of Stop's: " + stopsPerId.size());
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         } catch (IOException e) {
             e.printStackTrace();
         }
-        return new Pair<Map<Integer, Stop>, Map<Integer, StopPoint>>(stopsPerId, stopPointsPerId);
+        return stopsPerId;
     }
 
+    public static Map<Integer, StopPoint> readStopPointsFromVisumAttributeFile(Map<Integer, Stop> stopsPerId, String pathToFile) {
+        int INDEX_ID = 0;
+        int INDEX_HSNR = 1;
+        int INDEX_CODE = 2;
+        int INDEX_NAME =3;
+
+        Map<Integer, StopPoint> stopPointsPerId = new HashMap<>();
+        try {
+            BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(new FileInputStream(pathToFile), Parameters.VISUM_CHARSET_NAME));
+            String currentLine;
+            for (int i=0; i<Parameters.NB_HEADER_LINES_VISUM_ATTRIBUTEFILES; i++) {
+                bufferedReader.readLine();
+            }
+            while ((currentLine = bufferedReader.readLine()) != null) {
+                String[] attributes = currentLine.split(Parameters.VISUM_DELIMITER);
+                int id = Integer.valueOf(attributes[INDEX_ID]);
+                int stopId = Integer.valueOf(attributes[INDEX_HSNR]);
+                String code = attributes[INDEX_CODE];
+                String name = attributes[INDEX_NAME];
+                stopPointsPerId.put(id, new StopPoint(id, code, name, stopsPerId.get(stopId)));
+            }
+            System.out.println("nb of StopPoint's: " + stopPointsPerId.size());
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return stopPointsPerId;
+    }
 
     public static List<TrainSection> readTrainSectionsFromVisumAttributeFile(String pathToFile, Map<Integer, Stop> stopPerId, Map<Integer, StopPoint> stopPointPerId) {
         int INDEX_TRAINID = 0;
