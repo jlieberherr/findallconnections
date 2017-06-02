@@ -18,6 +18,8 @@ public class ConnectionsPerFromToStop {
         this.fromStop = fromStop;
         this.toStop = toStop;
         this.connections = new ArrayList<>();
+        minJourneyTime = Integer.MAX_VALUE;
+        minNbTransfers = Integer.MAX_VALUE;
     }
 
     public Stop getFromStop() {
@@ -41,11 +43,11 @@ public class ConnectionsPerFromToStop {
     }
 
     public boolean handleNewConnections(Connection connection) {
-        if (!this.connections.isEmpty() && connection.getNbTransfers() > 0) {
-            if (connection.getJourneyTime() <= Parameters.FACTOR_JOURNEYTIME * this.minJourneyTime + Parameters.CONST_JOURNEYTIME &&
-                    connection.getNbTransfers() <= Parameters.DIFF_NB_TRANSFERS + this.minNbTransfers) {
+        if (!connections.isEmpty()) {
+            if (connection.getJourneyTime() <= Parameters.FACTOR_JOURNEYTIME * minJourneyTime + Parameters.CONST_JOURNEYTIME &&
+                    connection.getNbTransfers() <= Parameters.DIFF_NB_TRANSFERS + minNbTransfers) {
                 List<Connection> existingConnectionsToRemove = new ArrayList<>();
-                for (Connection existingConnection: this.connections) {
+                for (Connection existingConnection: connections) {
                     if (existingConnection.dominates(connection)) {
                         return false;
                     }
@@ -53,25 +55,28 @@ public class ConnectionsPerFromToStop {
                         existingConnectionsToRemove.add(existingConnection);
                     }
                 }
-                this.connections.add(connection);
                 for (Connection existingConnection: existingConnectionsToRemove) {
-                    this.connections.remove(existingConnection);
+                    connections.remove(existingConnection);
                 }
-                if (connection.getJourneyTime() < this.minJourneyTime) {
-                    this.minJourneyTime = connection.getJourneyTime();
-                }
-                if (connection.getNbTransfers() < this.minNbTransfers) {
-                    this.minNbTransfers = connection.getNbTransfers();
-                }
+                addNewConnection(connection);
                 return true;
             } else {
-                return false;
+                if (Parameters.DO_NOT_DOMINATE_DIRECT_CONNECTIONS) {
+                    if (connection.getNbTransfers() == 0) {
+                        addNewConnection(connection);
+                        return true;
+                    } else return false;
+                } else return false;
             }
         } else {
-            this.connections.add(connection);
-            this.minJourneyTime = connection.getJourneyTime();
-            this.minNbTransfers = connection.getNbTransfers();
+            addNewConnection(connection);
             return true;
         }
+    }
+
+    private void addNewConnection(Connection newConnection) {
+        connections.add(newConnection);
+        if (newConnection.getJourneyTime() < minJourneyTime) minJourneyTime = newConnection.getJourneyTime();
+        if (newConnection.getNbTransfers() < minNbTransfers) minNbTransfers = newConnection.getNbTransfers();
     }
 }
