@@ -59,10 +59,10 @@ public class ConnectionLeg {
         attributeList.add("trainName");
         attributeList.add("nbTrainSectionsInLeg");
         attributeList.add("fromStopPointId");
-        attributeList.add("toStopPointId");
         attributeList.add("fromStopPointCode");
-        attributeList.add("toStopPointCode");
         attributeList.add("fromStopPointName");
+        attributeList.add("toStopPointId");
+        attributeList.add("toStopPointCode");
         attributeList.add("toStopPointName");
         attributeList.add("dep");
         attributeList.add("arr");
