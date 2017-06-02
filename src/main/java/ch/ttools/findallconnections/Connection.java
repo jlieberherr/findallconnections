@@ -43,18 +43,19 @@ public class Connection {
         }
     }
 
-    public boolean dominates(Connection otherConnections) {
-        if (this.trainSections.get(0).getDep() < otherConnections.getTrainSections().get(0).getDep()) return false;
-        int sizeOfThis = this.trainSections.size();
-        int sizeOfOther = otherConnections.getTrainSections().size();
-        if (this.trainSections.get(sizeOfThis - 1).getArr() > otherConnections.getTrainSections().get(sizeOfOther - 1).getArr()) return false;
-        if (this.nbTransfers > otherConnections.getNbTransfers()) return false;
-        if (this.journeyTime > otherConnections.getJourneyTime()) return false;
+    public boolean dominates(Connection otherConnection) {
+        if (otherConnection.getNbTransfers() == 0 && Parameters.DO_NOT_DOMINATE_DIRECT_CONNECTIONS) return false;
+        if (trainSections.get(0).getDep() < otherConnection.getTrainSections().get(0).getDep()) return false;
+        int sizeOfThis = trainSections.size();
+        int sizeOfOther = otherConnection.getTrainSections().size();
+        if (trainSections.get(sizeOfThis - 1).getArr() > otherConnection.getTrainSections().get(sizeOfOther - 1).getArr()) return false;
+        if (nbTransfers > otherConnection.getNbTransfers()) return false;
+        if (journeyTime > otherConnection.getJourneyTime()) return false;
 
-        if (this.nbTransfers < otherConnections.getNbTransfers()) return true;
-        if (this.journeyTime < otherConnections.getJourneyTime()) return true;
-        if (this.trainSections.get(0).getDep() > otherConnections.getTrainSections().get(0).getDep()) return true;
-        if (this.trainSections.get(sizeOfThis - 1).getArr() < otherConnections.getTrainSections().get(sizeOfOther - 1).getArr()) return true;
+        if (nbTransfers < otherConnection.getNbTransfers()) return true;
+        if (journeyTime < otherConnection.getJourneyTime()) return true;
+        if (trainSections.get(0).getDep() > otherConnection.getTrainSections().get(0).getDep()) return true;
+        if (trainSections.get(sizeOfThis - 1).getArr() < otherConnection.getTrainSections().get(sizeOfOther - 1).getArr()) return true;
         return false;
     }
 
