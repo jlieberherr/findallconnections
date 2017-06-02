@@ -14,12 +14,21 @@ public class Train {
 
     public Train(int id, String name) {
         this.id = id;
+
         this.name = name;
         this.trainSections = new ArrayList<>();
     }
 
     public int getId() {
         return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public List<TrainSection> getTrainSections() {
+        return trainSections;
     }
 
     @Override

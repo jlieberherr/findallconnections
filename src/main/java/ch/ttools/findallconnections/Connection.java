@@ -1,6 +1,7 @@
 package main.java.ch.ttools.findallconnections;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -12,7 +13,7 @@ public class Connection {
     final private List<TrainSection> trainSections;
     final private int journeyTime;
     final private int nbTransfers;
-    final private Train lastTrain;
+//    final private Train lastTrain;
 
     public Connection(TrainSection trainSection) {
         this.fromStop = trainSection.getFromStopPoint().getStop();
@@ -21,7 +22,6 @@ public class Connection {
         this.trainSections.add(trainSection);
         this.journeyTime = trainSection.getArr() - trainSection.getDep();
         this.nbTransfers = 0;
-        this.lastTrain = trainSection.getTrain();
     }
 
     /**
@@ -41,7 +41,6 @@ public class Connection {
         } else {
             this.nbTransfers = otherConnection.getNbTransfers() + 1;
         }
-        this.lastTrain = otherConnection.getLastTrain();
     }
 
     public boolean dominates(Connection otherConnections) {
@@ -80,6 +79,71 @@ public class Connection {
     }
 
     public Train getLastTrain() {
-        return lastTrain;
+        return trainSections.get(trainSections.size() - 1).getTrain();
+    }
+
+    public int getDep() {
+        return trainSections.get(0).getDep();
+    }
+
+    public int getArr() {
+        return trainSections.get(trainSections.size() - 1).getArr();
+    }
+
+    public List<ConnectionLeg> getLegs() {
+        List<ConnectionLeg> legs = new ArrayList<>();
+        int legIndex = 0;
+        Train oldTrain = null;
+        List<TrainSection> actTrainSections = new ArrayList<>();
+        for (TrainSection aTrainSection: trainSections) {
+            if (!aTrainSection.getTrain().equals(oldTrain) && oldTrain != null) {
+                legs.add(new ConnectionLeg(this, legIndex, actTrainSections));
+                actTrainSections = new ArrayList<>();
+                legIndex += 1;
+            }
+            actTrainSections.add(aTrainSection);
+            oldTrain = aTrainSection.getTrain();
+        }
+        legs.add(new ConnectionLeg(this, legIndex, actTrainSections));
+        return legs;
+    }
+
+    public List<List<String>> getAttributesAsStringList(int connectionIndex) {
+        List<List<String>> attributeListList = new ArrayList<>();
+        List<ConnectionLeg> legs = this.getLegs();
+        for (ConnectionLeg aLeg: legs) {
+            attributeListList.add(aLeg.getAttributeList(connectionIndex));
+        }
+        return attributeListList;
+    }
+
+    public List<String> getStringPerLegList(int connectionIndex) {
+        List<String> stringList = new ArrayList<>();
+        List<List<String>> attributeListList = getAttributesAsStringList(connectionIndex);
+        for (List<String> legStringList: attributeListList) {
+            stringList.add(String.join(Parameters.OUT_DELIMITER, legStringList));
+        }
+        return stringList;
+    }
+
+    public String toString(int connectionIndex) {
+        return String.join("\n", getStringPerLegList(connectionIndex));
+    }
+
+    @Override
+    public String toString() {
+        return toString(0);
+    }
+
+    public static Comparator<Connection> getConnectionComparator() {
+        return new Comparator<Connection>() {
+            @Override
+            public int compare(Connection o1, Connection o2) {
+                if (Integer.compare(o1.getFromStop().getId(), o2.getFromStop().getId()) != 0) return Integer.compare(o1.getFromStop().getId(), o2.getFromStop().getId());
+                if (Integer.compare(o1.getToStop().getId(), o2.getToStop().getId()) != 0) return Integer.compare(o1.getToStop().getId(), o2.getToStop().getId());
+                if (Integer.compare(o1.getDep(), o2.getDep()) != 0) return Integer.compare(o1.getDep(), o2.getDep());
+                return Integer.compare(o1.getArr(), o2.getArr());
+            }
+        };
     }
 }

@@ -68,14 +68,22 @@ public class FindAllConnections {
             @Override
             public Boolean apply(Stop stop) {
                 if (stop.getId() == 1311) return true;
-                else return false;
+                else return true;
             }
         };
         ConnectionsPerFromToStopContainer container = findAllConnections(trainSections, calculateFromStop);
         System.out.println("fertig");
         System.out.println(container.getAllConnections().size());
-        System.out.println(container.getAllConnections(new Stop(1311, "", ""), new Stop(2782, "", "")).size());
-        System.out.println(container.getAllConnections(new Stop(1311, "", ""), new Stop(803, "", "")).size());
-        System.out.println(container.getAllConnections(new Stop(1311, "", ""), new Stop(3140, "", "")).size());
+//        Stop fromStop = new Stop(1311, "", "");
+//        Stop toStop = new Stop(2782, "", "");
+//        StaticMethods.printConnections(container, fromStop, toStop);
+        StaticMethods.writeConnectionsToCSV(container.getAllConnections(), "D:/data/90_divers/000_findallconnections/Systemfahrplan30/SysFP_30_all_connections.csv");
+
+
+
+//        System.out.println(container.getAllConnections(new Stop(1311, "", ""), new Stop(2782, "", "")).size());
+//        System.out.println(container.getAllConnections(new Stop(1311, "", ""), new Stop(803, "", "")).size());
+//        System.out.println(container.getAllConnections(new Stop(1311, "", ""), new Stop(3140, "", "")).size());
     }
+
 }
