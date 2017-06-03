@@ -170,6 +170,9 @@ public class StaticMethods {
             });
             for (int i=0; i<simpleTrainSectionsInTrain.size()-1; i++) {
                 for (int j=i; j<simpleTrainSectionsInTrain.size(); j++) {
+                    StopPoint fromStopPoint = simpleTrainSectionsInTrain.get(i).getFromStopPoint();
+                    StopPoint toStopPoint = simpleTrainSectionsInTrain.get(j).getToStopPoint();
+                    if (fromStopPoint.getStop().equals(toStopPoint.getStop())) continue; // does not make sense in a in-out-section-logic and will throw ConcurrentModificationException when iteration over connections
                     TrainSection newInOutTrainSection = new TrainSection(
                             simpleTrainSectionsInTrain.get(i).getFromStopPoint(),
                             simpleTrainSectionsInTrain.get(j).getToStopPoint(),
