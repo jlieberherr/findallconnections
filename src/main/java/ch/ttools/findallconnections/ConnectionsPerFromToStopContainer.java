@@ -1,9 +1,6 @@
 package main.java.ch.ttools.findallconnections;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * Created by jlie on 01.06.2017.
@@ -50,7 +47,7 @@ public class ConnectionsPerFromToStopContainer {
         return res;
     }
 
-    public List<Connection> getAllConnections(Stop fromStop, Stop toStop) {
+    public TreeSet<Connection> getAllConnections(Stop fromStop, Stop toStop) {
         return this.container.get(toStop).get(fromStop).getConnections();
     }
 }

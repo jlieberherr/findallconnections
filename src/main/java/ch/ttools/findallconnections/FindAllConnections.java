@@ -5,6 +5,7 @@ import javafx.util.Pair;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeSet;
 import java.util.function.Function;
 
 /**
@@ -33,10 +34,9 @@ public class FindAllConnections {
                 StopPoint fromStopPoint = aTrainSection.getFromStopPoint();
                 for (Map.Entry<Stop, ConnectionsPerFromToStop> aEntry: connectionsPerFromToStopPerToStop.entrySet()) {
                     Stop connectionFromStop = aEntry.getKey();
-                    List<Connection> connections = aEntry.getValue().getConnections();
+                    TreeSet<Connection> connections = aEntry.getValue().getConnections();
                     if (calculateFromStop.apply(connectionFromStop)) {
-                        for (int i=0; i<connections.size(); i++) {
-                            Connection connection = connections.get(i);
+                        for (Connection connection: connections) {
                             maxNumberOfConnections = connections.size() > maxNumberOfConnections ? connections.size() : maxNumberOfConnections;
                             if (!connection.getLastTrain().equals(aTrainSection.getTrain())) {
                                 if (connection.getNbTransfers() == Parameters.MAX_NB_TRANSFERS) continue;
