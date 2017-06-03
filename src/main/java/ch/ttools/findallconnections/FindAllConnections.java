@@ -35,7 +35,8 @@ public class FindAllConnections {
                     Stop connectionFromStop = aEntry.getKey();
                     List<Connection> connections = aEntry.getValue().getConnections();
                     if (calculateFromStop.apply(connectionFromStop)) {
-                        for (Connection connection: connections) {
+                        for (int i=0; i<connections.size(); i++) {
+                            Connection connection = connections.get(i);
                             maxNumberOfConnections = connections.size() > maxNumberOfConnections ? connections.size() : maxNumberOfConnections;
                             if (!connection.getLastTrain().equals(aTrainSection.getTrain())) {
                                 if (connection.getNbTransfers() == Parameters.MAX_NB_TRANSFERS) continue;
@@ -81,8 +82,8 @@ public class FindAllConnections {
         Function<Stop, Boolean> calculateFromStop = new Function<Stop, Boolean>() {
             @Override
             public Boolean apply(Stop stop) {
-//                return stop.getId() < 100;
-                return true;
+                return stop.getId() == 1311;
+//                return true;
             }
         };
         int nbFromStopsToCalculate = 0;
