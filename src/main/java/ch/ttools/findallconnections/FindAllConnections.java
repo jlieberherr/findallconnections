@@ -23,6 +23,7 @@ public class FindAllConnections {
         });
         ConnectionsPerFromToStopContainer container = new ConnectionsPerFromToStopContainer();
         int ind = 0;
+        int maxNumberOfConnections = 0;
         long lastTime = System.currentTimeMillis();
         for (TrainSection aTrainSection: trainSections) {
             Stop fromStop = aTrainSection.getFromStopPoint().getStop();
@@ -35,6 +36,7 @@ public class FindAllConnections {
                     List<Connection> connections = aEntry.getValue().getConnections();
                     if (calculateFromStop.apply(connectionFromStop)) {
                         for (Connection connection: connections) {
+                            maxNumberOfConnections = connections.size() > maxNumberOfConnections ? connections.size() : maxNumberOfConnections;
                             if (!connection.getLastTrain().equals(aTrainSection.getTrain())) {
                                 if (connection.getNbTransfers() == Parameters.MAX_NB_TRANSFERS) continue;
                                 StopPoint connectionToStopPoint = connection.getToStopPoint();
@@ -57,7 +59,7 @@ public class FindAllConnections {
             }
             if ((ind % 1000) == 0) {
                 long newTime = System.currentTimeMillis();
-                System.out.println(ind + ";" + (newTime - lastTime));
+                System.out.println(ind + ";" + (newTime - lastTime) + ";" + maxNumberOfConnections);
                 lastTime = newTime;
             }
             ind += 1;
@@ -79,10 +81,15 @@ public class FindAllConnections {
         Function<Stop, Boolean> calculateFromStop = new Function<Stop, Boolean>() {
             @Override
             public Boolean apply(Stop stop) {
-                return stop.getName().equals("Zürich HB");
-//                return true;
+//                return stop.getId() < 100;
+                return true;
             }
         };
+        int nbFromStopsToCalculate = 0;
+        for (Stop stop: stopPerId.values()) {
+            if (calculateFromStop.apply(stop)) nbFromStopsToCalculate += 1;
+        }
+        System.out.println("number of from-Stop's to calculate: " + nbFromStopsToCalculate);
         long startTime = System.currentTimeMillis();
         FindAllConnections findAllConnections = new FindAllConnections();
         ConnectionsPerFromToStopContainer container = findAllConnections.findAllConnections(inOutTrainSections, minimalTransferTimePerFromToStopPointPair, calculateFromStop);

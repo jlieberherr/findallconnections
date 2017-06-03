@@ -49,7 +49,7 @@ public class ConnectionsPerFromToStop {
                 List<Connection> existingConnectionsToRemove = new ArrayList<>();
                 int n = connections.size();
                 for (int i=0; i<n; i++) {
-                    Connection existingConnection = connections.get(n-i-1);
+                    Connection existingConnection = connections.get(n - i - 1);
                     if (existingConnection.dominates(connection)) {
                         return false;
                     }
