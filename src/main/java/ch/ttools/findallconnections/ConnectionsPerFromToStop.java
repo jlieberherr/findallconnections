@@ -47,7 +47,9 @@ public class ConnectionsPerFromToStop {
             if (connection.getJourneyTime() <= Parameters.FACTOR_JOURNEYTIME * minJourneyTime + Parameters.CONST_JOURNEYTIME &&
                     connection.getNbTransfers() <= Parameters.DIFF_NB_TRANSFERS + minNbTransfers) {
                 List<Connection> existingConnectionsToRemove = new ArrayList<>();
-                for (Connection existingConnection: connections) {
+                int n = connections.size();
+                for (int i=0; i<n; i++) {
+                    Connection existingConnection = connections.get(n-i-1);
                     if (existingConnection.dominates(connection)) {
                         return false;
                     }
