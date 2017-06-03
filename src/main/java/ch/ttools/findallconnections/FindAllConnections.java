@@ -44,7 +44,8 @@ public class FindAllConnections {
                                 Integer minimalTransferTime = minimalTransferTimePerFromToStopPointPair.get(
                                         new Pair<>(connectionToStopPoint, fromStopPoint));
                                 if (minimalTransferTime != null) {
-                                    if (connection.getArr() + minimalTransferTime <= aTrainSection.getDep()) {
+                                    if (connection.getArr() + minimalTransferTime <= aTrainSection.getDep() &&
+                                            aTrainSection.getDep() < connection.getArr() + Parameters.MAX_WAITING_TIME) {
                                         Connection newConnection = new Connection(connection, aTrainSection);
                                         container.handleConnection(connectionFromStop, toStop, newConnection);
                                     }

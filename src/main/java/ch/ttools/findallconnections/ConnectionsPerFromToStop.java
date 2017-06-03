@@ -23,9 +23,9 @@ public class ConnectionsPerFromToStop {
             @Override
             public int compare(Connection o1, Connection o2) {
                 int arrCompare = Integer.compare(o1.getArr(), o2.getArr());
-                if (arrCompare != 0) return arrCompare;
+                if (arrCompare != 0) return -arrCompare;
                 int depCompare = Integer.compare(o1.getDep(), o2.getDep());
-                if (depCompare != 0) return depCompare;
+                if (depCompare != 0) return -depCompare;
                 return Integer.compare(o1.hashCode(), o2.hashCode());
             }
         });
@@ -58,11 +58,8 @@ public class ConnectionsPerFromToStop {
             if (connection.getJourneyTime() <= Parameters.FACTOR_JOURNEYTIME * minJourneyTime + Parameters.CONST_JOURNEYTIME &&
                     connection.getNbTransfers() <= Parameters.DIFF_NB_TRANSFERS + minNbTransfers) {
                 List<Connection> existingConnectionsToRemove = new ArrayList<>();
-                int n = connections.size();
                 for (Connection existingConnection: connections) {
-                    if (existingConnection.dominates(connection)) {
-                        return false;
-                    }
+                    if (existingConnection.dominates(connection)) return false;
                     if (connection.dominates(existingConnection)) {
                         existingConnectionsToRemove.add(existingConnection);
                     }
