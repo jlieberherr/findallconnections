@@ -12,8 +12,6 @@ public class Connection {
     final private Stop toStop;
     final private List<TrainSection> trainSections;
     final private int journeyTime;
-    final private int nbTransfers;
-//    final private Train lastTrain;
 
     public Connection(TrainSection trainSection) {
         this.fromStop = trainSection.getFromStopPoint().getStop();
@@ -21,7 +19,6 @@ public class Connection {
         this.trainSections = new ArrayList<>();
         this.trainSections.add(trainSection);
         this.journeyTime = trainSection.getArr() - trainSection.getDep();
-        this.nbTransfers = 0;
     }
 
     /**
@@ -36,11 +33,6 @@ public class Connection {
         this.trainSections = new ArrayList<>(otherConnection.getTrainSections());
         this.trainSections.add(trainSection);
         this.journeyTime = trainSection.getArr() - otherConnection.getTrainSections().get(0).getDep();
-        if (trainSection.getTrain().equals(otherConnection.getLastTrain())) {
-            this.nbTransfers = otherConnection.getNbTransfers();
-        } else {
-            this.nbTransfers = otherConnection.getNbTransfers() + 1;
-        }
     }
 
     public boolean dominates(Connection otherConnection) {
@@ -49,13 +41,13 @@ public class Connection {
         int sizeOfThis = trainSections.size();
         int sizeOfOther = otherConnection.getTrainSections().size();
         if (trainSections.get(sizeOfThis - 1).getArr() > otherConnection.getTrainSections().get(sizeOfOther - 1).getArr()) return false;
-        if (nbTransfers > otherConnection.getNbTransfers()) return false;
+        if (getNbTransfers() > otherConnection.getNbTransfers()) return false;
         if (journeyTime > otherConnection.getJourneyTime()) return false;
 
-        if (nbTransfers < otherConnection.getNbTransfers()) return true;
-//        if (journeyTime < otherConnection.getJourneyTime()) return true;
+        if (getNbTransfers() < otherConnection.getNbTransfers()) return true;
+        if (journeyTime < otherConnection.getJourneyTime()) return true;
         if (trainSections.get(0).getDep() > otherConnection.getTrainSections().get(0).getDep()) return true;
-//        if (trainSections.get(sizeOfThis - 1).getArr() < otherConnection.getTrainSections().get(sizeOfOther - 1).getArr()) return true;
+        if (trainSections.get(sizeOfThis - 1).getArr() < otherConnection.getTrainSections().get(sizeOfOther - 1).getArr()) return true;
         return false;
     }
 
@@ -74,7 +66,7 @@ public class Connection {
     }
 
     public int getNbTransfers() {
-        return nbTransfers;
+        return trainSections.size() - 1;
     }
 
     public List<TrainSection> getTrainSections() {

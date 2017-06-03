@@ -145,6 +145,45 @@ public class StaticMethods {
         return trainSections;
     }
 
+    public static List<TrainSection> createInOutSectionsFromSimpleSections(List<TrainSection> simpleTrainSections) {
+
+        Map<Train, List<TrainSection>> simpleTrainSectionsPerTrain = new HashMap<>();
+        for (TrainSection aTrainSection: simpleTrainSections) {
+            Train train = aTrainSection.getTrain();
+            List<TrainSection> existingTrainSectionsInTrain = simpleTrainSectionsPerTrain.get(train);
+            if (existingTrainSectionsInTrain == null) {
+                existingTrainSectionsInTrain = new ArrayList<>();
+                simpleTrainSectionsPerTrain.put(train, existingTrainSectionsInTrain);
+            }
+            existingTrainSectionsInTrain.add(aTrainSection);
+        }
+
+        List<TrainSection> inOutTrainSections = new ArrayList<>();
+
+        for (Train aTrain: simpleTrainSectionsPerTrain.keySet()) {
+            List<TrainSection> simpleTrainSectionsInTrain = simpleTrainSectionsPerTrain.get(aTrain);
+            simpleTrainSectionsInTrain.sort(new Comparator<TrainSection>() {
+                @Override
+                public int compare(TrainSection o1, TrainSection o2) {
+                    return Integer.compare(o1.getDep(), o2.getDep());
+                }
+            });
+            for (int i=0; i<simpleTrainSectionsInTrain.size()-1; i++) {
+                for (int j=i; j<simpleTrainSectionsInTrain.size(); j++) {
+                    TrainSection newInOutTrainSection = new TrainSection(
+                            simpleTrainSectionsInTrain.get(i).getFromStopPoint(),
+                            simpleTrainSectionsInTrain.get(j).getToStopPoint(),
+                            simpleTrainSectionsInTrain.get(i).getDep(),
+                            simpleTrainSectionsInTrain.get(j).getArr(),
+                            aTrain);
+                    inOutTrainSections.add(newInOutTrainSection);
+                }
+            }
+        }
+        System.out.println("nb of in-out-train-sections: " + inOutTrainSections.size());
+        return inOutTrainSections;
+    }
+
     public static void writeConnectionsToCSV(List<Connection> connections, String pathCSV) {
         connections.sort(Connection.getConnectionComparator());
         try {

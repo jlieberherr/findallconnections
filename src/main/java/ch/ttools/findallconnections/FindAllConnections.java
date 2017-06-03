@@ -35,18 +35,16 @@ public class FindAllConnections {
                     List<Connection> connections = aEntry.getValue().getConnections();
                     if (calculateFromStop.apply(connectionFromStop)) {
                         for (Connection connection: connections) {
-                            StopPoint connectionToStopPoint = connection.getToStopPoint();
-                            Integer minimalTransferTime;
-                            boolean sameTrain = connection.getLastTrain().equals(aTrainSection.getTrain());
-                            minimalTransferTime = sameTrain ? 0 : minimalTransferTimePerFromToStopPointPair.get(
-                                    new Pair<>(connectionToStopPoint, fromStopPoint));
-                            if (minimalTransferTime != null) {
-                                if (connection.getArr() + minimalTransferTime <= aTrainSection.getDep()) {
-                                    if (!sameTrain) {
-                                        if (connection.getNbTransfers() == Parameters.MAX_NB_TRANSFERS) continue;
+                            if (!connection.getLastTrain().equals(aTrainSection.getTrain())) {
+                                if (connection.getNbTransfers() == Parameters.MAX_NB_TRANSFERS) continue;
+                                StopPoint connectionToStopPoint = connection.getToStopPoint();
+                                Integer minimalTransferTime = minimalTransferTimePerFromToStopPointPair.get(
+                                        new Pair<>(connectionToStopPoint, fromStopPoint));
+                                if (minimalTransferTime != null) {
+                                    if (connection.getArr() + minimalTransferTime <= aTrainSection.getDep()) {
+                                        Connection newConnection = new Connection(connection, aTrainSection);
+                                        container.handleConnection(connectionFromStop, toStop, newConnection);
                                     }
-                                    Connection newConnection = new Connection(connection, aTrainSection);
-                                    container.handleConnection(connectionFromStop, toStop, newConnection);
                                 }
                             }
                         }
@@ -76,17 +74,18 @@ public class FindAllConnections {
         Map<Integer, StopPoint> stopPointPerId = StaticMethods.readStopPointsFromVisumAttributeFile(stopPerId, pathStopPoints);
         Map<Pair<StopPoint, StopPoint>, Integer> minimalTransferTimePerFromToStopPointPair = StaticMethods.readMinimalTransferTimesFromVisumAttributeFile(stopPointPerId, pathMinimalTransferTimes);
         List<TrainSection> trainSections = StaticMethods.readTrainSectionsFromVisumAttributeFile(pathTrainSections, stopPerId, stopPointPerId);
+        List<TrainSection> inOutTrainSections = StaticMethods.createInOutSectionsFromSimpleSections(trainSections);
         System.out.println(trainSections.size());
         Function<Stop, Boolean> calculateFromStop = new Function<Stop, Boolean>() {
             @Override
             public Boolean apply(Stop stop) {
-                if (stop.getId() == 1311) return true;
-                else return false;
+                return stop.getName().equals("Zürich HB");
+//                return true;
             }
         };
         long startTime = System.currentTimeMillis();
         FindAllConnections findAllConnections = new FindAllConnections();
-        ConnectionsPerFromToStopContainer container = findAllConnections.findAllConnections(trainSections, minimalTransferTimePerFromToStopPointPair, calculateFromStop);
+        ConnectionsPerFromToStopContainer container = findAllConnections.findAllConnections(inOutTrainSections, minimalTransferTimePerFromToStopPointPair, calculateFromStop);
         System.out.println("finished. time: " + (System.currentTimeMillis() - startTime));
         System.out.println(container.getAllConnections().size());
 //        Stop fromStop = new Stop(1311, "", "");
