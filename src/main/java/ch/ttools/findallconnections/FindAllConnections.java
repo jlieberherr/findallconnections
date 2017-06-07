@@ -37,6 +37,7 @@ public class FindAllConnections {
                     TreeSet<Connection> connections = aEntry.getValue().getConnections();
                     if (calculateFromStop.apply(connectionFromStop)) {
                         for (Connection connection: connections) {
+                            if (aTrainSection.getDep() >= connection.getArr() + Parameters.MAX_WAITING_TIME) break;
                             maxNumberOfConnections = connections.size() > maxNumberOfConnections ? connections.size() : maxNumberOfConnections;
                             if (!connection.getLastTrain().equals(aTrainSection.getTrain())) {
                                 if (connection.getNbTransfers() == Parameters.MAX_NB_TRANSFERS) continue;
@@ -44,7 +45,6 @@ public class FindAllConnections {
                                 Integer minimalTransferTime = minimalTransferTimePerFromToStopPointPair.get(
                                         new Pair<>(connectionToStopPoint, fromStopPoint));
                                 if (minimalTransferTime != null) {
-                                    if (aTrainSection.getDep() >= connection.getArr() + Parameters.MAX_WAITING_TIME) break;
                                     if (connection.getArr() + minimalTransferTime <= aTrainSection.getDep()) {
                                         Connection newConnection = new Connection(connection, aTrainSection);
                                         container.handleConnection(connectionFromStop, toStop, newConnection);
