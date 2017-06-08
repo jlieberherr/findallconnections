@@ -9,36 +9,45 @@ import java.util.List;
 public class ConnectionLeg {
     private final Connection connection;
     private final int legIndex;
-    private final List<TrainSection> trainSections;
+    private final TrainSection trainSection;
 
-    public ConnectionLeg(Connection connection, int legIndex, List<TrainSection> trainSections) {
+    public ConnectionLeg(Connection connection, int legIndex, TrainSection trainSection) {
         this.connection = connection;
         this.legIndex = legIndex;
-        this.trainSections = trainSections;
+        this.trainSection = trainSection;
     }
 
     public StopPoint getFromStopPoint() {
-        return trainSections.get(0).getFromStopPoint();
+        return trainSection.getFromStopPoint();
     }
 
     public StopPoint getToStopPoint() {
-        return trainSections.get(trainSections.size() - 1).getToStopPoint();
+        return trainSection.getToStopPoint();
     }
 
     public int getDep() {
-        return trainSections.get(0).getDep();
+        return trainSection.getDep();
     }
 
     public int getArr() {
-        return trainSections.get(this.trainSections.size() - 1).getArr();
+        return trainSection.getArr();
     }
 
+    public Connection getConnection() {
+        return connection;
+    }
+
+    public int getLegIndex() {
+        return legIndex;
+    }
+
+    // TODO
     public int getNbTrainSectionsInLeg() {
-        return trainSections.size();
+        return 1;
     }
 
     public Train getTrain() {
-        return trainSections.get(0).getTrain();
+        return trainSection.getTrain();
     }
 
     public static String getHeaderString() {
