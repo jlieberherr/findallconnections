@@ -27,7 +27,7 @@ public class TrainSection {
 
     public Stop getFromStop() { return fromStopPoint.getStop(); }
 
-    public Stop getToStop() { return fromStopPoint.getStop(); }
+    public Stop getToStop() { return toStopPoint.getStop(); }
 
     public int getDep() {
         return dep;
