@@ -158,8 +158,6 @@ public class StaticMethods {
             existingTrainSectionsInTrain.add(aTrainSection);
         }
 
-        List<TrainSection> inOutTrainSections = new ArrayList<>();
-
         for (Train aTrain: simpleTrainSectionsPerTrain.keySet()) {
             List<TrainSection> simpleTrainSectionsInTrain = simpleTrainSectionsPerTrain.get(aTrain);
             simpleTrainSectionsInTrain.sort(new Comparator<TrainSection>() {
@@ -168,7 +166,7 @@ public class StaticMethods {
                     return Integer.compare(o1.getDep(), o2.getDep());
                 }
             });
-            for (int i=0; i<simpleTrainSectionsInTrain.size()-1; i++) {
+            for (int i=0; i<simpleTrainSectionsInTrain.size(); i++) {
                 for (int j=i; j<simpleTrainSectionsInTrain.size(); j++) {
                     StopPoint fromStopPoint = simpleTrainSectionsInTrain.get(i).getFromStopPoint();
                     StopPoint toStopPoint = simpleTrainSectionsInTrain.get(j).getToStopPoint();
@@ -179,12 +177,11 @@ public class StaticMethods {
                             simpleTrainSectionsInTrain.get(i).getDep(),
                             simpleTrainSectionsInTrain.get(j).getArr(),
                             aTrain);
-                    inOutTrainSections.add(newInOutTrainSection);
+                    simpleTrainSectionsInTrain.get(i).addInOutTrainSection(newInOutTrainSection);
                 }
             }
         }
-        System.out.println("nb of in-out-train-sections: " + inOutTrainSections.size());
-        return inOutTrainSections;
+        return simpleTrainSections;
     }
 
     public static void writeConnectionsToCSV(List<Connection> connections, String pathCSV) {

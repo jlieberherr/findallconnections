@@ -28,7 +28,6 @@ public class FindAllConnections {
         long lastTime = System.currentTimeMillis();
         for (TrainSection aTrainSection: trainSections) {
             Stop fromStop = aTrainSection.getFromStopPoint().getStop();
-            Stop toStop = aTrainSection.getToStopPoint().getStop();
             Map<Stop, ConnectionsPerFromToStop> connectionsPerFromToStopPerToStop = container.connectionsPerFromToStopPerToStop(fromStop);
             if (connectionsPerFromToStopPerToStop != null) {
                 StopPoint fromStopPoint = aTrainSection.getFromStopPoint();
@@ -46,18 +45,24 @@ public class FindAllConnections {
                                         new Pair<>(connectionToStopPoint, fromStopPoint));
                                 if (minimalTransferTime != null) {
                                     if (connection.getArr() + minimalTransferTime <= aTrainSection.getDep()) {
-                                        Connection newConnection = new Connection(connection, aTrainSection);
-                                        container.handleConnection(connectionFromStop, toStop, newConnection);
+                                        for (TrainSection inOutTrainSection: aTrainSection.getInOutTrainSections()) {
+                                            Connection newConnection = new Connection(connection, inOutTrainSection);
+                                            container.handleConnection(connectionFromStop, inOutTrainSection.getToStop(), newConnection);
                                     }
                                 }
+                                }
                             }
+
+
                         }
                     }
                 }
             }
             if (calculateFromStop.apply(fromStop)) {
-                Connection newConnection = new Connection(aTrainSection);
-                container.handleConnection(fromStop, toStop, newConnection);
+                for (TrainSection inOutTrainSection: aTrainSection.getInOutTrainSections()) {
+                    Connection newConnection = new Connection(inOutTrainSection);
+                    container.handleConnection(fromStop, inOutTrainSection.getToStop(), newConnection);
+                }
             }
             if ((ind % 1000) == 0) {
                 long newTime = System.currentTimeMillis();
