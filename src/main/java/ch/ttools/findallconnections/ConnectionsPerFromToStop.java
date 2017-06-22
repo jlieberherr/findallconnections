@@ -10,6 +10,7 @@ import java.util.TreeSet;
  */
 public class ConnectionsPerFromToStop {
 
+    public static long dominationTime = 0;
     final private Stop fromStop;
     final private Stop toStop;
     final private TreeSet<Connection> connections;
@@ -59,10 +60,12 @@ public class ConnectionsPerFromToStop {
                     connection.getNbTransfers() <= Parameters.DIFF_NB_TRANSFERS + minNbTransfers) {
                 List<Connection> existingConnectionsToRemove = new ArrayList<>();
                 for (Connection existingConnection: connections) {
+                    long startDominationTime = System.currentTimeMillis();
                     if (existingConnection.dominates(connection)) return false;
                     if (connection.dominates(existingConnection)) {
                         existingConnectionsToRemove.add(existingConnection);
                     }
+                    dominationTime += (System.currentTimeMillis() - startDominationTime);
                 }
                 for (Connection existingConnection: existingConnectionsToRemove) {
                     connections.remove(existingConnection);

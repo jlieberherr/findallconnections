@@ -14,6 +14,7 @@ import java.util.function.Function;
 public class FindAllConnections {
 
     public ConnectionsPerFromToStopContainer findAllConnections(List<TrainSection> trainSections, Map<Pair<StopPoint, StopPoint>, Integer> minimalTransferTimePerFromToStopPointPair, Function<Stop, Boolean> calculateFromStop) {
+        long startSorting = System.currentTimeMillis();
         trainSections.sort(new Comparator<TrainSection>() {
             @Override
             public int compare(TrainSection trainsSection1, TrainSection trainSection2) {
@@ -22,6 +23,11 @@ public class FindAllConnections {
                 else return Integer.compare(trainsSection1.getArr(), trainSection2.getArr());
             }
         });
+        long sortingTime = System.currentTimeMillis() - startSorting;
+        long startKernel = System.currentTimeMillis();
+        long handlingTime = 0;
+        long connectionIterationTime = 0;
+        long nbHandlings = 0;
         ConnectionsPerFromToStopContainer container = new ConnectionsPerFromToStopContainer();
         int ind = 0;
         int maxNumberOfConnections = 0;
@@ -33,8 +39,9 @@ public class FindAllConnections {
                 StopPoint fromStopPoint = aTrainSection.getFromStopPoint();
                 for (Map.Entry<Stop, ConnectionsPerFromToStop> aEntry: connectionsPerFromToStopPerToStop.entrySet()) {
                     Stop connectionFromStop = aEntry.getKey();
-                    TreeSet<Connection> connections = aEntry.getValue().getConnections();
                     if (calculateFromStop.apply(connectionFromStop)) {
+                        long startConnectionIterationTime = System.currentTimeMillis();
+                        TreeSet<Connection> connections = aEntry.getValue().getConnections();
                         for (Connection connection: connections) {
                             if (aTrainSection.getDep() >= connection.getArr() + Parameters.MAX_WAITING_TIME) break;
                             maxNumberOfConnections = connections.size() > maxNumberOfConnections ? connections.size() : maxNumberOfConnections;
@@ -47,14 +54,16 @@ public class FindAllConnections {
                                     if (connection.getArr() + minimalTransferTime <= aTrainSection.getDep()) {
                                         for (TrainSection inOutTrainSection: aTrainSection.getInOutTrainSections()) {
                                             Connection newConnection = new Connection(connection, inOutTrainSection);
+                                            long startHandlingTime = System.currentTimeMillis();
                                             container.handleConnection(connectionFromStop, inOutTrainSection.getToStop(), newConnection);
+                                            nbHandlings += 1;
+                                            handlingTime += (System.currentTimeMillis() - startHandlingTime);
+                                        }
                                     }
                                 }
-                                }
                             }
-
-
                         }
+                        connectionIterationTime += (System.currentTimeMillis() - startConnectionIterationTime);
                     }
                 }
             }
@@ -71,6 +80,12 @@ public class FindAllConnections {
             }
             ind += 1;
         }
+        System.out.println("sorting time: " + sortingTime);
+        System.out.println("kernel time: " + (System.currentTimeMillis() - startKernel));
+        System.out.println("connection iteration time: " + connectionIterationTime);
+        System.out.println("handling time: " + handlingTime);
+        System.out.println("number of handlings: " + nbHandlings);
+        System.out.println("domination time: " + ConnectionsPerFromToStop.dominationTime);
         return container;
     }
 
@@ -89,6 +104,7 @@ public class FindAllConnections {
             @Override
             public Boolean apply(Stop stop) {
                 return stop.getId() == 1311;
+//                return stop.getId() < 800;
 //                return true;
             }
         };
