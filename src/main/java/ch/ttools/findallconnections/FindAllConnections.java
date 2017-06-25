@@ -85,7 +85,12 @@ public class FindAllConnections {
         System.out.println("connection iteration time: " + connectionIterationTime);
         System.out.println("handling time: " + handlingTime);
         System.out.println("number of handlings: " + nbHandlings);
+        System.out.println("init-handling time: " + ConnectionsPerFromToStopContainer.initHandlingTime);
         System.out.println("domination time: " + ConnectionsPerFromToStop.dominationTime);
+        System.out.println("remove time: " + ConnectionsPerFromToStop.removeTime);
+        System.out.println("add time: " + ConnectionsPerFromToStop.addTime);
+        System.out.println("handle new connection time: " + ConnectionsPerFromToStopContainer.handleNewConnectionTime);
+        System.out.println("check time: " + ConnectionsPerFromToStop.checkTime);
         return container;
     }
 

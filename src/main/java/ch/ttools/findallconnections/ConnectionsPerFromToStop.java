@@ -1,9 +1,6 @@
 package main.java.ch.ttools.findallconnections;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.TreeSet;
+import java.util.*;
 
 /**
  * Created by jlie on 01.06.2017.
@@ -11,11 +8,17 @@ import java.util.TreeSet;
 public class ConnectionsPerFromToStop {
 
     public static long dominationTime = 0;
+    public static long removeTime = 0;
+    public static long addTime = 0;
+    public static long checkTime = 0;
+
     final private Stop fromStop;
     final private Stop toStop;
     final private TreeSet<Connection> connections;
     private int minJourneyTime;
+    private double minGeneralisedJourneyTime;
     private int minNbTransfers;
+    private int minGeneralizedTranferTime;
 
     public ConnectionsPerFromToStop(Stop fromStop, Stop toStop) {
         this.fromStop = fromStop;
@@ -55,40 +58,58 @@ public class ConnectionsPerFromToStop {
     }
 
     public boolean handleNewConnections(Connection connection) {
+        long startCheckTime = System.currentTimeMillis();
         if (!connections.isEmpty()) {
-            if (connection.getJourneyTime() <= Parameters.FACTOR_JOURNEYTIME * minJourneyTime + Parameters.CONST_JOURNEYTIME &&
-                    connection.getNbTransfers() <= Parameters.DIFF_NB_TRANSFERS + minNbTransfers) {
+            if (connection.getJourneyTime() <= minGeneralisedJourneyTime &&
+                    connection.getNbTransfers() <= minGeneralizedTranferTime) {
+                checkTime += System.currentTimeMillis() - startCheckTime;
+                long startDominationTime = System.currentTimeMillis();
                 List<Connection> existingConnectionsToRemove = new ArrayList<>();
                 for (Connection existingConnection: connections) {
-                    long startDominationTime = System.currentTimeMillis();
                     if (existingConnection.dominates(connection)) return false;
                     if (connection.dominates(existingConnection)) {
                         existingConnectionsToRemove.add(existingConnection);
                     }
-                    dominationTime += (System.currentTimeMillis() - startDominationTime);
                 }
+                dominationTime += (System.currentTimeMillis() - startDominationTime);
+
+                long startRemoveTime = System.currentTimeMillis();
                 for (Connection existingConnection: existingConnectionsToRemove) {
                     connections.remove(existingConnection);
                 }
+                removeTime += (System.currentTimeMillis() - startRemoveTime);
                 addNewConnection(connection);
                 return true;
             } else {
                 if (Parameters.DO_NOT_DOMINATE_DIRECT_CONNECTIONS) {
                     if (connection.getNbTransfers() == 0) {
+                        checkTime += System.currentTimeMillis() - startCheckTime;
                         addNewConnection(connection);
                         return true;
-                    } else return false;
+                    } else {
+                        checkTime += System.currentTimeMillis() - startCheckTime;
+                        return false;
+                    }
                 } else return false;
             }
         } else {
+            checkTime += System.currentTimeMillis() - startCheckTime;
             addNewConnection(connection);
             return true;
         }
     }
 
     private void addNewConnection(Connection newConnection) {
+        long startAddTime = System.currentTimeMillis();
         connections.add(newConnection);
-        if (newConnection.getJourneyTime() < minJourneyTime) minJourneyTime = newConnection.getJourneyTime();
-        if (newConnection.getNbTransfers() < minNbTransfers) minNbTransfers = newConnection.getNbTransfers();
+        if (newConnection.getJourneyTime() < minJourneyTime) {
+            minJourneyTime = newConnection.getJourneyTime();
+            minGeneralisedJourneyTime = Parameters.FACTOR_JOURNEYTIME * minJourneyTime + Parameters.CONST_JOURNEYTIME;
+        }
+        if (newConnection.getNbTransfers() < minNbTransfers) {
+            minNbTransfers = newConnection.getNbTransfers();
+            minGeneralizedTranferTime = Parameters.DIFF_NB_TRANSFERS + minNbTransfers;
+        }
+        addTime += (System.currentTimeMillis() - startAddTime);
     }
 }

@@ -7,6 +7,9 @@ import java.util.*;
  */
 public class ConnectionsPerFromToStopContainer {
 
+    public static long initHandlingTime = 0;
+    public static long handleNewConnectionTime = 0;
+
     // first dimension: key: toStop (!!!), value: Map
     // second dimension: key: fromStop, value: connections per (fromStop, toStop)
     private final Map<Stop, Map<Stop, ConnectionsPerFromToStop>> container;
@@ -16,6 +19,7 @@ public class ConnectionsPerFromToStopContainer {
     }
 
     public void handleConnection(Stop fromStop, Stop toStop, Connection connection) {
+        long startInitHandlingTime = System.currentTimeMillis();
         ConnectionsPerFromToStop connectionsPerFromToStop;
         Map<Stop, ConnectionsPerFromToStop> connectionsPerToStop = this.container.get(toStop);
         if (connectionsPerToStop == null) {
@@ -30,7 +34,10 @@ public class ConnectionsPerFromToStopContainer {
                 connectionsPerToStop.put(fromStop, connectionsPerFromToStop);
             }
         }
+        initHandlingTime += (System.currentTimeMillis() - startInitHandlingTime);
+        long startHandleNewConnectionTime = System.currentTimeMillis();
         connectionsPerFromToStop.handleNewConnections(connection);
+        handleNewConnectionTime += System.currentTimeMillis() - startHandleNewConnectionTime;
     }
 
     public Map<Stop, ConnectionsPerFromToStop> connectionsPerFromToStopPerToStop(Stop toStop) {
