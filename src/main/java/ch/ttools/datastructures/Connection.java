@@ -40,16 +40,13 @@ public class Connection {
     }
 
     public static Comparator<Connection> getConnectionComparator() {
-        return new Comparator<Connection>() {
-            @Override
-            public int compare(Connection o1, Connection o2) {
-                if (Integer.compare(o1.getFromStop().getId(), o2.getFromStop().getId()) != 0)
-                    return Integer.compare(o1.getFromStop().getId(), o2.getFromStop().getId());
-                if (Integer.compare(o1.getToStop().getId(), o2.getToStop().getId()) != 0)
-                    return Integer.compare(o1.getToStop().getId(), o2.getToStop().getId());
-                if (Integer.compare(o1.getDep(), o2.getDep()) != 0) return Integer.compare(o1.getDep(), o2.getDep());
-                return Integer.compare(o1.getArr(), o2.getArr());
-            }
+        return (o1, o2) -> {
+            if (Integer.compare(o1.getFromStop().getId(), o2.getFromStop().getId()) != 0)
+                return Integer.compare(o1.getFromStop().getId(), o2.getFromStop().getId());
+            if (Integer.compare(o1.getToStop().getId(), o2.getToStop().getId()) != 0)
+                return Integer.compare(o1.getToStop().getId(), o2.getToStop().getId());
+            if (Integer.compare(o1.getDep(), o2.getDep()) != 0) return Integer.compare(o1.getDep(), o2.getDep());
+            return Integer.compare(o1.getArr(), o2.getArr());
         };
     }
 
@@ -63,8 +60,7 @@ public class Connection {
         if (getNbTransfers() < otherConnection.getNbTransfers()) return true;
         if (getJourneyTime() < otherConnection.getJourneyTime()) return true;
         if (dep > otherConnection.dep) return true;
-        if (lastTrainSection.getArr() < otherConnection.lastTrainSection.getArr()) return true;
-        return false;
+        return lastTrainSection.getArr() < otherConnection.lastTrainSection.getArr();
     }
 
     public Stop getFromStop() {
