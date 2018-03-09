@@ -1,5 +1,8 @@
 package main.java.ch.ttools.utils;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Created by Johannes Lieberherr on 01.06.2017.
  */
@@ -7,12 +10,27 @@ public class TrialAndError {
 
     public static void main(String[] args) {
 
-        String format = "%02d:%02d:%02d";
-        int seconds = 3 * 60 * 60 + 5 * 60 + 56;
-        int h = seconds / (60 * 60);
-        int m = (seconds - h * 60 * 60) / 60;
-        int s = (seconds - m * 60 - h * 60 * 60);
-        System.out.println(String.format(format, h, m, s));
+        List<Integer> firstList = new ArrayList<>();
+        firstList.add(4);
+        firstList.add(10);
+
+        List<Integer> secondList = new ArrayList<>();
+        secondList.add(4);
+        secondList.add(10);
+
+        List<Integer> thirdList = new ArrayList<>();
+        thirdList.add(10);
+        thirdList.add(4);
+
+        System.out.println(firstList.equals(secondList));
+        System.out.println(firstList.equals(thirdList));
+
+//        String format = "%02d:%02d:%02d";
+//        int seconds = 3 * 60 * 60 + 5 * 60 + 56;
+//        int h = seconds / (60 * 60);
+//        int m = (seconds - h * 60 * 60) / 60;
+//        int s = (seconds - m * 60 - h * 60 * 60);
+//        System.out.println(String.format(format, h, m, s));
 
 
 //        Function<Integer, Boolean> aFunction;

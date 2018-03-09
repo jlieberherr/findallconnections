@@ -45,4 +45,13 @@ public class Train {
     public int hashCode() {
         return id;
     }
+
+    public List<Integer> getIdList() {
+        List<Integer> idList = new ArrayList<>();
+        idList.add(this.trainSections.get(0).getFromStopPoint().getId());
+        for (TrainSection aTrainSection: this.trainSections) {
+            idList.add(aTrainSection.getToStopPoint().getId());
+        }
+        return idList;
+    }
 }
