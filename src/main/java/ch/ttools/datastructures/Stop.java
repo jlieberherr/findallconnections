@@ -1,7 +1,4 @@
-package main.java.ch.ttools.findallconnections;
-
-import java.util.ArrayList;
-import java.util.List;
+package main.java.ch.ttools.datastructures;
 
 /**
  * Created by jlie on 01.06.2017.

@@ -1,11 +1,4 @@
-package main.java.ch.ttools.findallconnections;
-
-import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
+package main.java.ch.ttools.utils;
 
 /**
  * Created by Johannes Lieberherr on 01.06.2017.

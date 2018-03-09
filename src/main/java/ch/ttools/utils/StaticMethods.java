@@ -1,6 +1,8 @@
-package main.java.ch.ttools.findallconnections;
+package main.java.ch.ttools.utils;
 
 import javafx.util.Pair;
+import main.java.ch.ttools.algorithms.findallconnections.Parameters;
+import main.java.ch.ttools.datastructures.*;
 
 import java.io.*;
 import java.util.*;

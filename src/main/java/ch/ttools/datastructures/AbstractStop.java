@@ -1,4 +1,4 @@
-package main.java.ch.ttools.findallconnections;
+package main.java.ch.ttools.datastructures;
 
 import java.util.ArrayList;
 import java.util.List;

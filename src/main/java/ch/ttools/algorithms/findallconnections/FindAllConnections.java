@@ -1,6 +1,11 @@
-package main.java.ch.ttools.findallconnections;
+package main.java.ch.ttools.algorithms.findallconnections;
 
 import javafx.util.Pair;
+import main.java.ch.ttools.utils.StaticMethods;
+import main.java.ch.ttools.datastructures.Connection;
+import main.java.ch.ttools.datastructures.Stop;
+import main.java.ch.ttools.datastructures.StopPoint;
+import main.java.ch.ttools.datastructures.TrainSection;
 
 import java.util.Comparator;
 import java.util.List;
