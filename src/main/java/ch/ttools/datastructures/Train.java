@@ -1,4 +1,4 @@
-package main.java.ch.ttools.datastructures;
+package ch.ttools.datastructures;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,11 +12,11 @@ public class Train {
     final private String name;
     final private List<TrainSection> trainSections;
 
-    public Train(int id, String name) {
+    public Train(int id, String name, List<TrainSection> trainSections) {
         this.id = id;
 
         this.name = name;
-        this.trainSections = new ArrayList<>();
+        this.trainSections = trainSections;
     }
 
     public int getId() {

@@ -1,6 +1,6 @@
-package main.java.ch.ttools.datastructures;
+package ch.ttools.datastructures;
 
-import main.java.ch.ttools.algorithms.findallconnections.Parameters;
+import ch.ttools.algorithms.findallconnections.Parameters;
 
 import java.util.ArrayList;
 import java.util.Comparator;

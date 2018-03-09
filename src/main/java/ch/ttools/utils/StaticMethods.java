@@ -1,8 +1,8 @@
-package main.java.ch.ttools.utils;
+package ch.ttools.utils;
 
 import javafx.util.Pair;
-import main.java.ch.ttools.algorithms.findallconnections.Parameters;
-import main.java.ch.ttools.datastructures.*;
+import ch.ttools.algorithms.findallconnections.Parameters;
+import ch.ttools.datastructures.*;
 
 import java.io.*;
 import java.util.*;
@@ -122,6 +122,7 @@ public class StaticMethods {
             }
             int oldTrainId = -1;
             Train train = null;
+            List<TrainSection> currentTrainSections = null;
             while ((currentLine = bufferedReader.readLine()) != null) {
                 String[] attributes = currentLine.split(Parameters.VISUM_DELIMITER);
                 int trainId = Integer.valueOf(attributes[INDEX_TRAINID]);
@@ -132,11 +133,14 @@ public class StaticMethods {
                 int dep = Integer.valueOf(attributes[INDEX_DEP_IN_SEC]);
                 int arr = Integer.valueOf(attributes[INDEX_ARR_IN_SEC]);
                 if (trainId != oldTrainId) {
-                    train = new Train(trainId, "");
+                    if (currentTrainSections != null) trainSections.addAll(currentTrainSections);
+                    currentTrainSections = new ArrayList<>();
+                    train = new Train(trainId, "", currentTrainSections);
                 }
-                trainSections.add(new TrainSection(fromStopPoint, toStopPoint, dep, arr, train));
+                currentTrainSections.add(new TrainSection(fromStopPoint, toStopPoint, dep, arr, train));
                 oldTrainId = trainId;
             }
+            trainSections.addAll(currentTrainSections);
             System.out.println(stopPerId.size());
             System.out.println(stopPointPerId.size());
         } catch (FileNotFoundException e) {

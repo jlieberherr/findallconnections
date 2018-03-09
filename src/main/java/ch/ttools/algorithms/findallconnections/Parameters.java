@@ -1,4 +1,4 @@
-package main.java.ch.ttools.algorithms.findallconnections;
+package ch.ttools.algorithms.findallconnections;
 
 /**
  * Created by jlie on 02.06.2017.

@@ -1,4 +1,4 @@
-package main.java.ch.ttools.datastructures;
+package ch.ttools.datastructures;
 
 import java.util.ArrayList;
 import java.util.List;

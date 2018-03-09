@@ -1,7 +1,7 @@
-package main.java.ch.ttools.algorithms.findallconnections;
+package ch.ttools.algorithms.findallconnections;
 
-import main.java.ch.ttools.datastructures.Connection;
-import main.java.ch.ttools.datastructures.Stop;
+import ch.ttools.datastructures.Connection;
+import ch.ttools.datastructures.Stop;
 
 import java.util.*;
 

@@ -1,7 +1,7 @@
-package main.java.ch.ttools.datastructures;
+package ch.ttools.datastructures;
 
-import main.java.ch.ttools.algorithms.findallconnections.Parameters;
-import main.java.ch.ttools.utils.StaticMethods;
+import ch.ttools.algorithms.findallconnections.Parameters;
+import ch.ttools.utils.StaticMethods;
 
 import java.util.ArrayList;
 import java.util.List;

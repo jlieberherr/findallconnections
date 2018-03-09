@@ -1,4 +1,4 @@
-package main.java.ch.ttools.datastructures;
+package ch.ttools.datastructures;
 
 /**
  * Created by jlie on 01.06.2017.
