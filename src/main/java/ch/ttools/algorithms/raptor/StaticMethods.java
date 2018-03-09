@@ -1,11 +1,13 @@
 package ch.ttools.algorithms.raptor;
 
 
+import au.com.bytecode.opencsv.CSVWriter;
 import ch.ttools.datastructures.Stop;
 import ch.ttools.datastructures.StopPoint;
 import ch.ttools.datastructures.Train;
 import ch.ttools.datastructures.TrainSection;
 
+import java.io.FileWriter;
 import java.util.*;
 
 /**
@@ -64,5 +66,57 @@ public class StaticMethods {
         System.out.println("time testTimeConsistency in RaptorRoutes: " + (endTime - startTime));
         System.out.println("# Trains: " + trains.size());
         System.out.println("# RaptorRoutes: " + raptorRoutes.size());
+        String pathOut = "D:/data/90_divers/000_findallconnections/Systemfahrplan30/SysFP_30_FPFE_RaptorRoutes.csv";
+        try {
+            writeRaptorTimetableToCsv(pathOut, raptorRoutes);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static void writeRaptorTimetableToCsv(String pathFile, List<RaptorRoute> raptorRoutes) throws Exception {
+        CSVWriter writer = new CSVWriter(new FileWriter(pathFile), ';', CSVWriter.NO_QUOTE_CHARACTER);
+        String[] header = {
+                "FPLFAHRTNR",
+                "INDEX",
+                "FPLFAHRTNAME",
+                "VONHSTBERNR",
+                "NACHHSTBERNR",
+                "ABFAHRT_HHMMSS",
+                "ANKUNFT_HHMMSS",
+                "ABFAHRT_SEC",
+                "ANKUNFT_SEC",
+                "VONHSTBERCODE",
+                "BISHSTBERCODE",
+                "VONHSTBERNAME",
+                "BISHSTBERNAME",
+                "RAPTORROUTEID"};
+        writer.writeNext(header);
+        for (RaptorRoute aRaptorRoute : raptorRoutes) {
+            for (Train aTrain : aRaptorRoute.getTrains()) {
+                int nbSections = aTrain.getTrainSections().size();
+                for (int i = 0; i < nbSections; i++) {
+                    TrainSection aTrainSection = aTrain.getTrainSections().get(i);
+                    String[] newLine = {
+                            String.valueOf(aTrain.getId()),
+                            String.valueOf(i + 1),
+                            aTrain.getName(),
+                            String.valueOf(aTrainSection.getFromStopPoint().getId()),
+                            String.valueOf(aTrainSection.getToStopPoint().getId()),
+                            "",
+                            "",
+                            String.valueOf(aTrainSection.getDep()),
+                            String.valueOf(aTrainSection.getArr()),
+                            String.valueOf(aTrainSection.getFromStopPoint().getCode()),
+                            String.valueOf(aTrainSection.getToStopPoint().getCode()),
+                            String.valueOf(aTrainSection.getFromStopPoint().getName()),
+                            String.valueOf(aTrainSection.getToStopPoint().getName()),
+                            String.valueOf(aRaptorRoute.getId())
+                    };
+                    writer.writeNext(newLine);
+                }
+            }
+        }
+        writer.close();
     }
 }
