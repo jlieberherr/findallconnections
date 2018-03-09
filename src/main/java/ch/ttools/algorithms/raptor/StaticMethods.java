@@ -75,7 +75,7 @@ public class StaticMethods {
     }
 
     public static void writeRaptorTimetableToCsv(String pathFile, List<RaptorRoute> raptorRoutes) throws Exception {
-        CSVWriter writer = new CSVWriter(new FileWriter(pathFile), ';', CSVWriter.NO_QUOTE_CHARACTER);
+        CSVWriter writer = new CSVWriter(new FileWriter(pathFile), '\t', CSVWriter.NO_QUOTE_CHARACTER);
         String[] header = {
                 "FPLFAHRTNR",
                 "INDEX",
