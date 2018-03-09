@@ -25,15 +25,21 @@ public class TrainSection {
 
     }
 
-    public StopPoint getFromStopPoint() { return fromStopPoint; }
+    public StopPoint getFromStopPoint() {
+        return fromStopPoint;
+    }
 
     public StopPoint getToStopPoint() {
         return toStopPoint;
     }
 
-    public Stop getFromStop() { return fromStopPoint.getStop(); }
+    public Stop getFromStop() {
+        return fromStopPoint.getStop();
+    }
 
-    public Stop getToStop() { return toStopPoint.getStop(); }
+    public Stop getToStop() {
+        return toStopPoint.getStop();
+    }
 
     public int getDep() {
         return dep;
@@ -51,5 +57,7 @@ public class TrainSection {
         return inOutTrainSections;
     }
 
-    public void addInOutTrainSection(TrainSection trainSection) { inOutTrainSections.add(trainSection); }
+    public void addInOutTrainSection(TrainSection trainSection) {
+        inOutTrainSections.add(trainSection);
+    }
 }

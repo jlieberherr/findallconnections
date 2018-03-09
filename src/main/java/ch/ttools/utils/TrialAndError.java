@@ -8,12 +8,11 @@ public class TrialAndError {
     public static void main(String[] args) {
 
         String format = "%02d:%02d:%02d";
-        int seconds = 3*60*60 + 5*60 + 56;
-        int h = seconds / (60*60);
-        int m = (seconds - h*60*60) / 60;
-        int s = (seconds - m*60 - h*60*60);
+        int seconds = 3 * 60 * 60 + 5 * 60 + 56;
+        int h = seconds / (60 * 60);
+        int m = (seconds - h * 60 * 60) / 60;
+        int s = (seconds - m * 60 - h * 60 * 60);
         System.out.println(String.format(format, h, m, s));
-
 
 
 //        Function<Integer, Boolean> aFunction;

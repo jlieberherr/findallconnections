@@ -49,8 +49,8 @@ public class ConnectionsPerFromToStopContainer {
 
     public List<Connection> getAllConnections() {
         List<Connection> res = new ArrayList<>();
-        for (Stop toStop: this.container.keySet()) {
-            for (Stop fromStop: this.container.get(toStop).keySet()) {
+        for (Stop toStop : this.container.keySet()) {
+            for (Stop fromStop : this.container.get(toStop).keySet()) {
                 res.addAll(this.container.get(toStop).get(fromStop).getConnections());
             }
         }

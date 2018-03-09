@@ -27,8 +27,9 @@ public class Connection {
     /**
      * Important: there is no check if otherConnection and trainSection are consistent.
      * This has to be checked before the execution of this constructor!!!
+     *
      * @param otherConnection the Connection before
-     * @param trainSection the TrainSection to be added
+     * @param trainSection    the TrainSection to be added
      */
     public Connection(Connection otherConnection, TrainSection trainSection) {
         this.fromStop = otherConnection.getFromStop();
@@ -36,6 +37,20 @@ public class Connection {
         this.lastTrainSection = trainSection;
         this.dep = otherConnection.getDep();
         this.nbTransfers = otherConnection.getNbTransfers() + 1;
+    }
+
+    public static Comparator<Connection> getConnectionComparator() {
+        return new Comparator<Connection>() {
+            @Override
+            public int compare(Connection o1, Connection o2) {
+                if (Integer.compare(o1.getFromStop().getId(), o2.getFromStop().getId()) != 0)
+                    return Integer.compare(o1.getFromStop().getId(), o2.getFromStop().getId());
+                if (Integer.compare(o1.getToStop().getId(), o2.getToStop().getId()) != 0)
+                    return Integer.compare(o1.getToStop().getId(), o2.getToStop().getId());
+                if (Integer.compare(o1.getDep(), o2.getDep()) != 0) return Integer.compare(o1.getDep(), o2.getDep());
+                return Integer.compare(o1.getArr(), o2.getArr());
+            }
+        };
     }
 
     public boolean dominates(Connection otherConnection) {
@@ -48,7 +63,7 @@ public class Connection {
         if (getNbTransfers() < otherConnection.getNbTransfers()) return true;
         if (getJourneyTime() < otherConnection.getJourneyTime()) return true;
         if (dep > otherConnection.dep) return true;
-        if (lastTrainSection.getArr()  < otherConnection.lastTrainSection.getArr()) return true;
+        if (lastTrainSection.getArr() < otherConnection.lastTrainSection.getArr()) return true;
         return false;
     }
 
@@ -56,9 +71,13 @@ public class Connection {
         return fromStop;
     }
 
-    public Stop getToStop() { return lastTrainSection.getToStop(); }
+    public Stop getToStop() {
+        return lastTrainSection.getToStop();
+    }
 
-    public StopPoint getToStopPoint() { return lastTrainSection.getToStopPoint(); }
+    public StopPoint getToStopPoint() {
+        return lastTrainSection.getToStopPoint();
+    }
 
     public int getJourneyTime() {
         return lastTrainSection.getArr() - dep;
@@ -98,7 +117,7 @@ public class Connection {
     public List<List<String>> getAttributesAsStringList(int connectionIndex) {
         List<List<String>> attributeListList = new ArrayList<>();
         List<ConnectionLeg> legs = this.getLegs();
-        for (ConnectionLeg aLeg: legs) {
+        for (ConnectionLeg aLeg : legs) {
             attributeListList.add(aLeg.getAttributeList(connectionIndex));
         }
         return attributeListList;
@@ -107,7 +126,7 @@ public class Connection {
     public List<String> getStringPerLegList(int connectionIndex) {
         List<String> stringList = new ArrayList<>();
         List<List<String>> attributeListList = getAttributesAsStringList(connectionIndex);
-        for (List<String> legStringList: attributeListList) {
+        for (List<String> legStringList : attributeListList) {
             stringList.add(String.join(Parameters.OUT_DELIMITER, legStringList));
         }
         return stringList;
@@ -120,17 +139,5 @@ public class Connection {
     @Override
     public String toString() {
         return toString(0);
-    }
-
-    public static Comparator<Connection> getConnectionComparator() {
-        return new Comparator<Connection>() {
-            @Override
-            public int compare(Connection o1, Connection o2) {
-                if (Integer.compare(o1.getFromStop().getId(), o2.getFromStop().getId()) != 0) return Integer.compare(o1.getFromStop().getId(), o2.getFromStop().getId());
-                if (Integer.compare(o1.getToStop().getId(), o2.getToStop().getId()) != 0) return Integer.compare(o1.getToStop().getId(), o2.getToStop().getId());
-                if (Integer.compare(o1.getDep(), o2.getDep()) != 0) return Integer.compare(o1.getDep(), o2.getDep());
-                return Integer.compare(o1.getArr(), o2.getArr());
-            }
-        };
     }
 }

@@ -3,7 +3,10 @@ package main.java.ch.ttools.algorithms.findallconnections;
 import main.java.ch.ttools.datastructures.Connection;
 import main.java.ch.ttools.datastructures.Stop;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.TreeSet;
 
 /**
  * Created by jlie on 01.06.2017.
@@ -68,7 +71,7 @@ public class ConnectionsPerFromToStop {
                 checkTime += System.currentTimeMillis() - startCheckTime;
                 long startDominationTime = System.currentTimeMillis();
                 List<Connection> existingConnectionsToRemove = new ArrayList<>();
-                for (Connection existingConnection: connections) {
+                for (Connection existingConnection : connections) {
                     if (existingConnection.dominates(connection)) return false;
                     if (connection.dominates(existingConnection)) {
                         existingConnectionsToRemove.add(existingConnection);
@@ -77,7 +80,7 @@ public class ConnectionsPerFromToStop {
                 dominationTime += (System.currentTimeMillis() - startDominationTime);
 
                 long startRemoveTime = System.currentTimeMillis();
-                for (Connection existingConnection: existingConnectionsToRemove) {
+                for (Connection existingConnection : existingConnectionsToRemove) {
                     connections.remove(existingConnection);
                 }
                 removeTime += (System.currentTimeMillis() - startRemoveTime);

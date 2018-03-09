@@ -20,6 +20,36 @@ public class ConnectionLeg {
         this.trainSection = trainSection;
     }
 
+    public static String getHeaderString() {
+        List<String> attributeList = new ArrayList<>();
+        attributeList.add("fromStopId");
+        attributeList.add("fromStopCode");
+        attributeList.add("fromStopName");
+        attributeList.add("toStopId");
+        attributeList.add("toStopCode");
+        attributeList.add("toStopName");
+        attributeList.add("connectionIndex");
+        attributeList.add("nbTransfers");
+        attributeList.add("journeyTime");
+        attributeList.add("startTime");
+        attributeList.add("endTime");
+        attributeList.add("legIndex");
+        attributeList.add("trainId");
+        attributeList.add("trainName");
+        attributeList.add("nbTrainSectionsInLeg");
+        attributeList.add("fromStopPointId");
+        attributeList.add("fromStopPointCode");
+        attributeList.add("fromStopPointName");
+        attributeList.add("toStopPointId");
+        attributeList.add("toStopPointCode");
+        attributeList.add("toStopPointName");
+        attributeList.add("dep");
+        attributeList.add("arr");
+        attributeList.add("depInSeconds");
+        attributeList.add("arrInSeconds");
+        return String.join(Parameters.OUT_DELIMITER, attributeList);
+    }
+
     public StopPoint getFromStopPoint() {
         return trainSection.getFromStopPoint();
     }
@@ -51,36 +81,6 @@ public class ConnectionLeg {
 
     public Train getTrain() {
         return trainSection.getTrain();
-    }
-
-    public static String getHeaderString() {
-        List<String> attributeList = new ArrayList<>();
-        attributeList.add("fromStopId");
-        attributeList.add("fromStopCode");
-        attributeList.add("fromStopName");
-        attributeList.add("toStopId");
-        attributeList.add("toStopCode");
-        attributeList.add("toStopName");
-        attributeList.add("connectionIndex");
-        attributeList.add("nbTransfers");
-        attributeList.add("journeyTime");
-        attributeList.add("startTime");
-        attributeList.add("endTime");
-        attributeList.add("legIndex");
-        attributeList.add("trainId");
-        attributeList.add("trainName");
-        attributeList.add("nbTrainSectionsInLeg");
-        attributeList.add("fromStopPointId");
-        attributeList.add("fromStopPointCode");
-        attributeList.add("fromStopPointName");
-        attributeList.add("toStopPointId");
-        attributeList.add("toStopPointCode");
-        attributeList.add("toStopPointName");
-        attributeList.add("dep");
-        attributeList.add("arr");
-        attributeList.add("depInSeconds");
-        attributeList.add("arrInSeconds");
-        return String.join(Parameters.OUT_DELIMITER, attributeList);
     }
 
     public List<String> getAttributeList(int connectionIndex) {

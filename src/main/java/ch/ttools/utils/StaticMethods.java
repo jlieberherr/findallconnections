@@ -14,22 +14,22 @@ public class StaticMethods {
 
     public static String secondsToHHMMSS(int seconds) {
         String format = "%02d:%02d:%02d";
-        int h = seconds / (60*60);
-        int m = (seconds - h*60*60) / 60;
-        int s = (seconds - m*60 - h*60*60);
+        int h = seconds / (60 * 60);
+        int m = (seconds - h * 60 * 60) / 60;
+        int s = (seconds - m * 60 - h * 60 * 60);
         return String.format(format, h, m, s);
     }
 
     public static Map<Integer, Stop> readStopsFromVisumAttributeFile(String pathToFile) {
         int INDEX_ID = 0;
         int INDEX_CODE = 1;
-        int INDEX_NAME =2;
+        int INDEX_NAME = 2;
 
         Map<Integer, Stop> stopsPerId = new HashMap<>();
         try {
             BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(new FileInputStream(pathToFile), Parameters.VISUM_CHARSET_NAME));
             String currentLine;
-            for (int i=0; i<Parameters.NB_HEADER_LINES_VISUM_ATTRIBUTEFILES; i++) {
+            for (int i = 0; i < Parameters.NB_HEADER_LINES_VISUM_ATTRIBUTEFILES; i++) {
                 bufferedReader.readLine();
             }
             while ((currentLine = bufferedReader.readLine()) != null) {
@@ -52,13 +52,13 @@ public class StaticMethods {
         int INDEX_ID = 0;
         int INDEX_HSNR = 1;
         int INDEX_CODE = 2;
-        int INDEX_NAME =3;
+        int INDEX_NAME = 3;
 
         Map<Integer, StopPoint> stopPointPerId = new HashMap<>();
         try {
             BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(new FileInputStream(pathToFile), Parameters.VISUM_CHARSET_NAME));
             String currentLine;
-            for (int i=0; i<Parameters.NB_HEADER_LINES_VISUM_ATTRIBUTEFILES; i++) {
+            for (int i = 0; i < Parameters.NB_HEADER_LINES_VISUM_ATTRIBUTEFILES; i++) {
                 bufferedReader.readLine();
             }
             while ((currentLine = bufferedReader.readLine()) != null) {
@@ -87,7 +87,7 @@ public class StaticMethods {
         try {
             BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(new FileInputStream(pathToFile), Parameters.VISUM_CHARSET_NAME));
             String currentLine;
-            for (int i=0; i<Parameters.NB_HEADER_LINES_VISUM_ATTRIBUTEFILES; i++) {
+            for (int i = 0; i < Parameters.NB_HEADER_LINES_VISUM_ATTRIBUTEFILES; i++) {
                 bufferedReader.readLine();
             }
             while ((currentLine = bufferedReader.readLine()) != null) {
@@ -117,7 +117,7 @@ public class StaticMethods {
         try {
             BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(new FileInputStream(pathToFile), Parameters.VISUM_CHARSET_NAME));
             String currentLine;
-            for (int i=0; i<Parameters.NB_HEADER_LINES_VISUM_ATTRIBUTEFILES; i++) {
+            for (int i = 0; i < Parameters.NB_HEADER_LINES_VISUM_ATTRIBUTEFILES; i++) {
                 bufferedReader.readLine();
             }
             int oldTrainId = -1;
@@ -150,7 +150,7 @@ public class StaticMethods {
     public static List<TrainSection> createInOutSectionsFromSimpleSections(List<TrainSection> simpleTrainSections) {
 
         Map<Train, List<TrainSection>> simpleTrainSectionsPerTrain = new HashMap<>();
-        for (TrainSection aTrainSection: simpleTrainSections) {
+        for (TrainSection aTrainSection : simpleTrainSections) {
             Train train = aTrainSection.getTrain();
             List<TrainSection> existingTrainSectionsInTrain = simpleTrainSectionsPerTrain.get(train);
             if (existingTrainSectionsInTrain == null) {
@@ -160,7 +160,7 @@ public class StaticMethods {
             existingTrainSectionsInTrain.add(aTrainSection);
         }
 
-        for (Train aTrain: simpleTrainSectionsPerTrain.keySet()) {
+        for (Train aTrain : simpleTrainSectionsPerTrain.keySet()) {
             List<TrainSection> simpleTrainSectionsInTrain = simpleTrainSectionsPerTrain.get(aTrain);
             simpleTrainSectionsInTrain.sort(new Comparator<TrainSection>() {
                 @Override
@@ -168,11 +168,12 @@ public class StaticMethods {
                     return Integer.compare(o1.getDep(), o2.getDep());
                 }
             });
-            for (int i=0; i<simpleTrainSectionsInTrain.size(); i++) {
-                for (int j=i; j<simpleTrainSectionsInTrain.size(); j++) {
+            for (int i = 0; i < simpleTrainSectionsInTrain.size(); i++) {
+                for (int j = i; j < simpleTrainSectionsInTrain.size(); j++) {
                     StopPoint fromStopPoint = simpleTrainSectionsInTrain.get(i).getFromStopPoint();
                     StopPoint toStopPoint = simpleTrainSectionsInTrain.get(j).getToStopPoint();
-                    if (fromStopPoint.getStop().equals(toStopPoint.getStop())) continue; // does not make sense in a in-out-section-logic and will throw ConcurrentModificationException when iteration over connections
+                    if (fromStopPoint.getStop().equals(toStopPoint.getStop()))
+                        continue; // does not make sense in a in-out-section-logic and will throw ConcurrentModificationException when iteration over connections
                     TrainSection newInOutTrainSection = new TrainSection(
                             simpleTrainSectionsInTrain.get(i).getFromStopPoint(),
                             simpleTrainSectionsInTrain.get(j).getToStopPoint(),
@@ -194,8 +195,8 @@ public class StaticMethods {
             bufferedWriter.write(ConnectionLeg.getHeaderString());
             bufferedWriter.newLine();
             int connectionIndex = 0;
-            for (Connection aConnection: connections) {
-                for (String line: aConnection.getStringPerLegList(connectionIndex)) {
+            for (Connection aConnection : connections) {
+                for (String line : aConnection.getStringPerLegList(connectionIndex)) {
                     bufferedWriter.write(line);
                     bufferedWriter.newLine();
                 }
