@@ -28,6 +28,14 @@ public class RunRaptor {
             trainsList.add(aTrainSection.getTrain());
         }
         Set<Train> trains = new HashSet<>(trainsList);
+
         RaptorData raptorData = new RaptorData(trains, minimalTransferTimePerFromToStopPointPair);
+        RaptorStopPoint source = raptorData.getRaptorStopPoint(1806); // GEAP
+//        RaptorStopPoint source = raptorData.getRaptorStopPoint(1311); // BN
+        RaptorStopPoint target = raptorData.getRaptorStopPoint(2670); // SAME
+//        RaptorStopPoint target = raptorData.getRaptorStopPoint(3289); // ZUE
+        RaptorCore raptorCore = new RaptorCore(raptorData);
+        raptorCore.calcRoute(source, target, 8*60*60);
+
     }
 }

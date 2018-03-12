@@ -11,11 +11,13 @@ import java.util.*;
  * Created by Johannes Lieberherr on 12.03.2018.
  */
 public class RaptorData {
+
     private final RaptorRoute[] routes;
     private final RaptorStopPoint[] stops;
-    private final StopPoint[] routeStops;
+    private final RaptorStopPoint[] routeStops;
     private final int[] stopTimes;
     private final Map<Integer, TrainSection> trainSectionsPerStopTime = new HashMap<>(); // used only for reconstruction of trip
+    private final Map<Integer, RaptorStopPoint> raptorStopPointPerStopId = new HashMap<>();
 
     public RaptorData(Set<Train> trains, Map<Pair<StopPoint, StopPoint>, Integer> minimalTransferTimePerFromToStopPointPair) {
         long startTime = System.currentTimeMillis();
@@ -31,12 +33,7 @@ public class RaptorData {
                 transferTimePerStopPoint.put(fromStopPoint, transferTime);
                 tmpStops.add(fromStopPoint); // we assume that every stop occurs here
             } else {
-                Pair<StopPoint, Integer> newEntry = new Pair<StopPoint, Integer>(toStopPoint, transferTime);
-                List<Pair<StopPoint, Integer>> entries = outgoingFootpathsPerStopPoint.get(fromStopPoint);
-                if (entries == null) {
-                    entries = new ArrayList<>();
-                }
-                entries.add(newEntry);
+                ch.ttools.utils.StaticMethods.addEntryToListPerEntry(outgoingFootpathsPerStopPoint, fromStopPoint, new Pair<StopPoint, Integer>(toStopPoint, transferTime));
             }
         }
         List<RaptorRoute> tmpRoutes = new ArrayList<>();
@@ -88,24 +85,61 @@ public class RaptorData {
         }
         this.routes = new RaptorRoute[tmpRoutes.size()];
         tmpRoutes.toArray(this.routes);
-        this.routeStops = new StopPoint[tmpRouteStopPoints.size()];
-        tmpRouteStopPoints.toArray(this.routeStops);
         this.stopTimes = new int[times.size()];
         for (int i = 0; i < this.stopTimes.length; i++) {
             this.stopTimes[i] = times.get(i);
         }
+        Map<StopPoint, RaptorStopPoint> raptorStopPointPerStopPoint = new HashMap<>();
         List<RaptorStopPoint> tmpRaptorStopPoints = new ArrayList<>();
         for (StopPoint aStopPoint : tmpStops) {
-            tmpRaptorStopPoints.add(new RaptorStopPoint(
-                    aStopPoint, routesPerStopPoint.get(aStopPoint), transferTimePerStopPoint.get(aStopPoint),
-                    outgoingFootpathsPerStopPoint.get(aStopPoint)));
+            RaptorStopPoint aRaptorStopPoint = new RaptorStopPoint(
+                    aStopPoint, routesPerStopPoint.get(aStopPoint), transferTimePerStopPoint.get(aStopPoint));
+            tmpRaptorStopPoints.add(aRaptorStopPoint);
+            raptorStopPointPerStopPoint.put(aRaptorStopPoint.getStopPoint(), aRaptorStopPoint);
         }
         this.stops = new RaptorStopPoint[tmpRaptorStopPoints.size()];
         tmpRaptorStopPoints.toArray(this.stops);
+        for (RaptorStopPoint stop: this.stops) {
+            raptorStopPointPerStopId.put(stop.getStopPoint().getId(), stop);
+        }
+        this.routeStops = new RaptorStopPoint[tmpRouteStopPoints.size()];
+        for (int i = 0; i < this.routeStops.length; i++) {
+            this.routeStops[i] = raptorStopPointPerStopPoint.get(tmpRouteStopPoints.get(i));
+        }
+        int nbFootpaths = 0;
+        // TODO assure that set of footpaths is transitiv!!!
+        for (StopPoint aFromStopPoint : outgoingFootpathsPerStopPoint.keySet()) {
+            for (Pair<StopPoint, Integer> footpath : outgoingFootpathsPerStopPoint.get(aFromStopPoint)) {
+                raptorStopPointPerStopPoint.get(aFromStopPoint).setOutgoingFootpath(
+                        new Pair<RaptorStopPoint, Integer>(raptorStopPointPerStopPoint.get(footpath.getKey()), footpath.getValue()));
+                nbFootpaths += 1;
+            }
+        }
         System.out.println("end RaptorData: " + (System.currentTimeMillis() - startTime));
         System.out.println("nb routes: " + this.routes.length);
         System.out.println("nb stops: " + this.stops.length);
         System.out.println("nb routeStops: " + this.routeStops.length);
         System.out.println("nb stopTimes: " + this.stopTimes.length);
+        System.out.println("nb footpaths: " + nbFootpaths);
+    }
+
+    public RaptorRoute[] getRoutes() {
+        return routes;
+    }
+
+    public RaptorStopPoint[] getStops() {
+        return stops;
+    }
+
+    public RaptorStopPoint[] getRouteStops() {
+        return routeStops;
+    }
+
+    public int[] getStopTimes() {
+        return stopTimes;
+    }
+
+    public RaptorStopPoint getRaptorStopPoint(int id) {
+        return raptorStopPointPerStopId.get(id);
     }
 }

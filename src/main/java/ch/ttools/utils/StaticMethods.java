@@ -216,6 +216,7 @@ public class StaticMethods {
         List<V> existingList = listPerEntry.get(key);
         if (existingList == null) {
             existingList = new ArrayList<>();
+            listPerEntry.put(key, existingList);
         }
         existingList.add(newEntry);
     }
