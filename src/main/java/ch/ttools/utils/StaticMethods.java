@@ -211,4 +211,12 @@ public class StaticMethods {
             e.printStackTrace();
         }
     }
+
+    public static <E, V> void addEntryToListPerEntry(Map<E, List<V>> listPerEntry, E key, V newEntry) {
+        List<V> existingList = listPerEntry.get(key);
+        if (existingList == null) {
+            existingList = new ArrayList<>();
+        }
+        existingList.add(newEntry);
+    }
 }

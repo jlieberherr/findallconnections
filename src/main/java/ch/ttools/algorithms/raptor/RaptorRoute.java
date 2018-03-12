@@ -7,14 +7,17 @@ import java.util.List;
 /**
  * Created by Johannes Lieberherr on 12.03.2018.
  */
-public class RaptorRoute extends Route {
-    private final int nbStops = super.getTrains().get(0).getTrainSections().size() + 1;
-    private final int nbTrips = super.getTrains().size();
+public class RaptorRoute {
+    private final Route route;
+    private final int nbStops;
+    private final int nbTrips;
     private final int fromStopTimesIndex;
     private final int fromRouteStopsIndex;
 
-    public RaptorRoute(int id, List<Train> trains, int fromStopTimesIndex, int fromRouteStopsIndex) {
-        super(id, trains);
+    public RaptorRoute(Route route, int fromStopTimesIndex, int fromRouteStopsIndex) {
+        this.route = route;
+        nbStops = route.getTrains().get(0).getTrainSections().size() + 1;
+        nbTrips =  route.getTrains().size();
         this.fromStopTimesIndex = fromStopTimesIndex;
         this.fromRouteStopsIndex = fromRouteStopsIndex;
     }
