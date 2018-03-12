@@ -1,6 +1,6 @@
 package ch.ttools.raptor;
 
-import ch.ttools.algorithms.raptor.RaptorRoute;
+import ch.ttools.algorithms.raptor.Route;
 import ch.ttools.datastructures.Stop;
 import ch.ttools.datastructures.StopPoint;
 import ch.ttools.datastructures.Train;
@@ -39,7 +39,7 @@ public class SBBRaptorTest {
         secondTrainSections.add(new TrainSection(firstStopPoint, secondStopPoint, 12, 16, secondTrain));
         secondTrainSections.add(new TrainSection(secondStopPoint, thirdStopPoint, 18, 20, secondTrain));
 
-        RaptorRoute raptorRoute = new RaptorRoute(1, trains);
+        Route route = new Route(1, trains);
 
         assertEquals(true, createTestRaptorRoute(
                 10, 15, 16, 20, 12, 16, 18, 20).testTimeConsistency());
@@ -53,8 +53,8 @@ public class SBBRaptorTest {
                 12, 16, 18, 20, 13, 15, 16, 20).testTimeConsistency());
     }
 
-    private static RaptorRoute createTestRaptorRoute(int dep1_1, int arr1_1, int dep1_2, int arr1_2,
-                                                     int dep2_1, int arr2_1, int dep2_2, int arr2_2) {
+    private static Route createTestRaptorRoute(int dep1_1, int arr1_1, int dep1_2, int arr1_2,
+                                               int dep2_1, int arr2_1, int dep2_2, int arr2_2) {
         List<Train> trains = new ArrayList<>();
         Stop firstStop = new Stop(1, "1", "1");
         Stop secondStop = new Stop(2, "2", "2");
@@ -76,7 +76,7 @@ public class SBBRaptorTest {
         secondTrainSections.add(new TrainSection(firstStopPoint, secondStopPoint, dep2_1, arr2_1, secondTrain));
         secondTrainSections.add(new TrainSection(secondStopPoint, thirdStopPoint, dep2_2, arr2_2, secondTrain));
 
-        return new RaptorRoute(1, trains);
+        return new Route(1, trains);
     }
 
 

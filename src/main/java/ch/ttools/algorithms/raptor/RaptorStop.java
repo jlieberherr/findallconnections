@@ -9,19 +9,19 @@ import java.util.List;
  */
 public class RaptorStop extends Stop {
 
-    private final RaptorRoute[] stopRoutes;
+    private final Route[] stopRoutes;
     private final RaptorFootpath[] footpaths;
 
     public RaptorStop(int id, String code, String name,
-                      List<RaptorRoute> stopRoutes, List<RaptorFootpath> footpaths) {
+                      List<Route> stopRoutes, List<RaptorFootpath> footpaths) {
         super(id, code, name);
-        this.stopRoutes = new RaptorRoute[stopRoutes.size()];
+        this.stopRoutes = new Route[stopRoutes.size()];
         stopRoutes.toArray(this.stopRoutes);
         this.footpaths = new RaptorFootpath[footpaths.size()];
         footpaths.toArray(this.footpaths);
     }
 
-    public RaptorRoute[] getStopRoutes() {
+    public Route[] getStopRoutes() {
         return stopRoutes;
     }
 

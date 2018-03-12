@@ -14,7 +14,7 @@ import java.util.*;
  * Created by Johannes Lieberherr on 09.03.2018.
  */
 public class StaticMethods {
-    public static List<RaptorRoute> calcRaptorRoutes(Set<Train> trains) {
+    public static List<Route> calcRaptorRoutes(Set<Train> trains) {
         Map<List<Integer>, List<Train>> trainsPerStopList = new HashMap<>();
         for (Train aTrain : trains) {
             List<Integer> key = aTrain.getIdList();
@@ -27,14 +27,14 @@ public class StaticMethods {
                 trainsSoFar.add(aTrain);
             }
         }
-        List<RaptorRoute> raptorRoutes = new ArrayList<>();
+        List<Route> routes = new ArrayList<>();
         int ind = 0;
         for (List<Integer> key : trainsPerStopList.keySet()) {
-            RaptorRoute newRaptorRoute = new RaptorRoute(ind, trainsPerStopList.get(key));
-            raptorRoutes.add(newRaptorRoute);
+            Route newRoute = new Route(ind, trainsPerStopList.get(key));
+            routes.add(newRoute);
             ind += 1;
         }
-        return raptorRoutes;
+        return routes;
     }
 
     public static void main(String[] args) {
@@ -52,29 +52,29 @@ public class StaticMethods {
         Set<Train> trains = new HashSet<>(trainsList);
         long startTime = System.currentTimeMillis();
         System.out.println("start calcRaptorRoutes: " + startTime);
-        List<RaptorRoute> raptorRoutes = calcRaptorRoutes(trains);
+        List<Route> routes = calcRaptorRoutes(trains);
         long endTime = System.currentTimeMillis();
         System.out.println("end calcRaptorRoutes: " + endTime);
         System.out.println("time calcRaptorRoutes: " + (endTime - startTime));
         startTime = System.currentTimeMillis();
         System.out.println("start testTimeConsistency in RaptorRoutes: " + startTime);
-        for (RaptorRoute raptorRoute : raptorRoutes) {
-            if (!raptorRoute.testTimeConsistency()) throw new IllegalStateException("not time consistent");
+        for (Route route : routes) {
+            if (!route.testTimeConsistency()) throw new IllegalStateException("not time consistent");
         }
         endTime = System.currentTimeMillis();
         System.out.println("end testTimeConsistency in RaptorRoutes: successfull: " + endTime);
         System.out.println("time testTimeConsistency in RaptorRoutes: " + (endTime - startTime));
         System.out.println("# Trains: " + trains.size());
-        System.out.println("# RaptorRoutes: " + raptorRoutes.size());
+        System.out.println("# RaptorRoutes: " + routes.size());
         String pathOut = "D:/data/90_divers/000_findallconnections/Systemfahrplan30/SysFP_30_FPFE_RaptorRoutes.csv";
         try {
-            writeRaptorTimetableToCsv(pathOut, raptorRoutes);
+            writeRaptorTimetableToCsv(pathOut, routes);
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
-    public static void writeRaptorTimetableToCsv(String pathFile, List<RaptorRoute> raptorRoutes) throws Exception {
+    public static void writeRaptorTimetableToCsv(String pathFile, List<Route> routes) throws Exception {
         CSVWriter writer = new CSVWriter(new FileWriter(pathFile), '\t', CSVWriter.NO_QUOTE_CHARACTER);
         String[] header = {
                 "FPLFAHRTNR",
@@ -92,8 +92,8 @@ public class StaticMethods {
                 "BISHSTBERNAME",
                 "RAPTORROUTEID"};
         writer.writeNext(header);
-        for (RaptorRoute aRaptorRoute : raptorRoutes) {
-            for (Train aTrain : aRaptorRoute.getTrains()) {
+        for (Route aRoute : routes) {
+            for (Train aTrain : aRoute.getTrains()) {
                 int nbSections = aTrain.getTrainSections().size();
                 for (int i = 0; i < nbSections; i++) {
                     TrainSection aTrainSection = aTrain.getTrainSections().get(i);
@@ -111,7 +111,7 @@ public class StaticMethods {
                             String.valueOf(aTrainSection.getToStopPoint().getCode()),
                             String.valueOf(aTrainSection.getFromStopPoint().getName()),
                             String.valueOf(aTrainSection.getToStopPoint().getName()),
-                            String.valueOf(aRaptorRoute.getId())
+                            String.valueOf(aRoute.getId())
                     };
                     writer.writeNext(newLine);
                 }
