@@ -1,9 +1,5 @@
 package ch.ttools.algorithms.raptor;
 
-import ch.ttools.datastructures.Train;
-
-import java.util.List;
-
 /**
  * Created by Johannes Lieberherr on 12.03.2018.
  */
@@ -11,15 +7,15 @@ public class RaptorRoute {
     private final Route route;
     private final int nbStops;
     private final int nbTrips;
-    private final int fromStopTimesIndex;
-    private final int fromRouteStopsIndex;
+    private final int stopTimesIndexFrom;
+    private final int routeStopsIndexFrom;
 
-    public RaptorRoute(Route route, int fromStopTimesIndex, int fromRouteStopsIndex) {
+    public RaptorRoute(Route route, int stopTimesIndexFrom, int routeStopsIndexFrom) {
         this.route = route;
         nbStops = route.getTrains().get(0).getTrainSections().size() + 1;
         nbTrips =  route.getTrains().size();
-        this.fromStopTimesIndex = fromStopTimesIndex;
-        this.fromRouteStopsIndex = fromRouteStopsIndex;
+        this.stopTimesIndexFrom = stopTimesIndexFrom;
+        this.routeStopsIndexFrom = routeStopsIndexFrom;
     }
 
     public int getNbStops() {
@@ -30,11 +26,11 @@ public class RaptorRoute {
         return nbTrips;
     }
 
-    public int getFromStopTimesIndex() {
-        return fromStopTimesIndex;
+    public int getStopTimesIndexFrom() {
+        return stopTimesIndexFrom;
     }
 
-    public int getFromRouteStopsIndex() {
-        return fromRouteStopsIndex;
+    public int getRouteStopsIndexFrom() {
+        return routeStopsIndexFrom;
     }
 }

@@ -18,13 +18,17 @@ public class RaptorStopPoint {
 
     // dynamic
     private int[] labelPerRound;
-    private int[] hopInIndexPerRound;
+    private int[] hopInStopTimesIndexPerRound;
     private int labelLocalPruning;
 
 
     public RaptorStopPoint(StopPoint stopPoint, List<RaptorRoute> stopPointRoutes, int transferTime) {
         this.stopPoint = stopPoint;
-        this.stopPointRoutes = stopPointRoutes;
+        if (stopPointRoutes == null) {
+            this.stopPointRoutes = new ArrayList<>();
+        } else {
+            this.stopPointRoutes = stopPointRoutes;
+        }
         this.transferTime = transferTime;
     }
 
@@ -50,10 +54,12 @@ public class RaptorStopPoint {
 
     public void initRound(int i) {
         this.labelPerRound[i] = Integer.MAX_VALUE;
+        this.hopInStopTimesIndexPerRound[i] = -1;
     }
 
     public void initGlobal(int nbRounds) {
         this.labelPerRound = new int[nbRounds];
+        this.hopInStopTimesIndexPerRound = new int[nbRounds];
         for (int k = 0; k < nbRounds; k++) {
             initRound(k);
         }
@@ -76,11 +82,11 @@ public class RaptorStopPoint {
         this.labelLocalPruning = labelLocalPruning;
     }
 
-    public void setHopInIndexPerRound(int hopInIndex, int round) {
-        this.hopInIndexPerRound[round] = hopInIndex;
+    public void setHopInStopTimesIndexPerRound(int hopInStopTimesIndex, int round) {
+        this.hopInStopTimesIndexPerRound[round] = hopInStopTimesIndex;
     }
 
-    public int getHopInIndexPerRound(int k) {
-        return hopInIndexPerRound[k];
+    public int getHopInStopTimesIndexPerRound(int k) {
+        return hopInStopTimesIndexPerRound[k];
     }
 }
