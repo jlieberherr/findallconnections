@@ -10,6 +10,7 @@ import java.util.List;
  * Created by jlie on 01.06.2017.
  */
 public class Connection {
+    public static long NB_CONNECTIONS = 0;
     final private Stop fromStop;
     final private Connection beforeConnection;
     final private TrainSection lastTrainSection;
@@ -22,6 +23,7 @@ public class Connection {
         this.lastTrainSection = trainSection;
         this.dep = trainSection.getDep();
         this.nbTransfers = 0;
+        NB_CONNECTIONS += 1;
     }
 
     /**
@@ -37,6 +39,7 @@ public class Connection {
         this.lastTrainSection = trainSection;
         this.dep = otherConnection.getDep();
         this.nbTransfers = otherConnection.getNbTransfers() + 1;
+        NB_CONNECTIONS += 1;
     }
 
     public static Comparator<Connection> getConnectionComparator() {

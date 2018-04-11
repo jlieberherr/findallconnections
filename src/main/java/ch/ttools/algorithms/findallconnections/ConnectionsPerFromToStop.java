@@ -80,9 +80,7 @@ public class ConnectionsPerFromToStop {
                 dominationTime += (System.currentTimeMillis() - startDominationTime);
 
                 long startRemoveTime = System.currentTimeMillis();
-                for (Connection existingConnection : existingConnectionsToRemove) {
-                    connections.remove(existingConnection);
-                }
+                connections.removeAll(existingConnectionsToRemove);
                 removeTime += (System.currentTimeMillis() - startRemoveTime);
                 addNewConnection(connection);
                 return true;

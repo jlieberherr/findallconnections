@@ -45,6 +45,7 @@ public class FindAllConnections {
         long startTime = System.currentTimeMillis();
         FindAllConnections findAllConnections = new FindAllConnections();
         ConnectionsPerFromToStopContainer container = findAllConnections.findAllConnections(inOutTrainSections, minimalTransferTimePerFromToStopPointPair, calculateFromStop);
+        System.out.println("nb Connection-objects created: " + Connection.NB_CONNECTIONS);
         System.out.println("finished. time: " + (System.currentTimeMillis() - startTime));
         System.out.println(container.getAllConnections().size());
 //        Stop fromStop = new Stop(1311, "", "");
@@ -66,6 +67,8 @@ public class FindAllConnections {
         long startKernel = System.currentTimeMillis();
         long handlingTime = 0;
         long connectionIterationTime = 0;
+        long getTransferTimesTime = 0;
+        long createNewConnectionTime = 0;
         long nbHandlings = 0;
         ConnectionsPerFromToStopContainer container = new ConnectionsPerFromToStopContainer();
         int ind = 0;
@@ -78,7 +81,7 @@ public class FindAllConnections {
                 StopPoint fromStopPoint = aTrainSection.getFromStopPoint();
                 for (Map.Entry<Stop, ConnectionsPerFromToStop> aEntry : connectionsPerFromToStopPerToStop.entrySet()) {
                     Stop connectionFromStop = aEntry.getKey();
-                    if (calculateFromStop.apply(connectionFromStop)) {
+                    if (calculateFromStop.apply(connectionFromStop)) {  // TODO why that ???
                         long startConnectionIterationTime = System.currentTimeMillis();
                         TreeSet<Connection> connections = aEntry.getValue().getConnections();
                         for (Connection connection : connections) {
@@ -87,12 +90,16 @@ public class FindAllConnections {
                             if (!connection.getLastTrain().equals(aTrainSection.getTrain())) {
                                 if (connection.getNbTransfers() == Parameters.MAX_NB_TRANSFERS) continue;
                                 StopPoint connectionToStopPoint = connection.getToStopPoint();
+                                long startTime = System.currentTimeMillis();
                                 Integer minimalTransferTime = minimalTransferTimePerFromToStopPointPair.get(
                                         new Pair<>(connectionToStopPoint, fromStopPoint));
+                                getTransferTimesTime += (System.currentTimeMillis() - startTime);
                                 if (minimalTransferTime != null) {
                                     if (connection.getArr() + minimalTransferTime <= aTrainSection.getDep()) {
                                         for (TrainSection inOutTrainSection : aTrainSection.getInOutTrainSections()) {
+                                            long anotherStartTime = System.currentTimeMillis();
                                             Connection newConnection = new Connection(connection, inOutTrainSection);
+                                            createNewConnectionTime += (System.currentTimeMillis() - anotherStartTime);
                                             long startHandlingTime = System.currentTimeMillis();
                                             container.handleConnection(connectionFromStop, inOutTrainSection.getToStop(), newConnection);
                                             nbHandlings += 1;
@@ -114,7 +121,7 @@ public class FindAllConnections {
             }
             if ((ind % 1000) == 0) {
                 long newTime = System.currentTimeMillis();
-                System.out.println(ind + ";" + (newTime - lastTime) + ";" + maxNumberOfConnections);
+                System.out.println(ind + ";" + (newTime - lastTime) + ";" + maxNumberOfConnections + ";" + Connection.NB_CONNECTIONS + ";" + createNewConnectionTime);
                 lastTime = newTime;
             }
             ind += 1;
@@ -130,6 +137,8 @@ public class FindAllConnections {
         System.out.println("add time: " + ConnectionsPerFromToStop.addTime);
         System.out.println("handle new connection time: " + ConnectionsPerFromToStopContainer.handleNewConnectionTime);
         System.out.println("check time: " + ConnectionsPerFromToStop.checkTime);
+        System.out.println("get transfer-times time: " + getTransferTimesTime);
+        System.out.println("create new connection time: " + createNewConnectionTime);
         return container;
     }
 
